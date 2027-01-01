@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>금융·자본시장 단독 데스크 | YNA 스타일 브리핑</title>
+<style>
+  :root {
+    --yna-blue: #0052a4;
+    --yna-blue-hover: #003e7e;
+    --yna-blue-soft: #eef5fc;
+    --yna-red: #d9232e;
+    --yna-red-soft: #fef2f2;
+    --bg: #ffffff;
+    --bg-sub: #f7f8fa;
+    --border: #e5e8eb;
+    --border-strong: #d1d6db;
+    --ink: #111111;
+    --ink-2: #4e5968;
+    --ink-3: #8b95a1;
+    --ok: #0e9f6e;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 1. Top Utility Bar (Yonhap style) */
+  .util-bar {
+    background: #f8f9fb;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .util-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 7px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ticker-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .ticker-badge {
+    background: var(--yna-red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  .ticker-link {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ticker-link:hover { color: var(--yna-blue); text-decoration: underline; }
+  .util-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .util-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .util-btn:hover { color: var(--yna-blue); }
+
+  /* 2. Masthead + Navigation (Yonhap clean white + blue underline) */
+  .header-main {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-top {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px 20px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .logo-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--yna-blue);
+    margin: 0;
+  }
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--yna-red);
+    display: inline-block;
+  }
+  .logo-sub {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .search-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-input {
+    width: 260px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { outline: none; border-color: var(--yna-blue); }
+  .select-clean {
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: #fff;
+    cursor: pointer;
+  }
+
+  /* Category Tabs */
+  .nav-bar {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-tab {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .nav-tab:hover { color: var(--yna-blue); }
+  .nav-tab.active {
+    color: var(--yna-blue);
+    border-bottom-color: var(--yna-blue);
+  }
+  .tab-cnt {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: #f1f3f5;
+    color: var(--ink-2);
+  }
+  .nav-tab.active .tab-cnt {
+    background: var(--yna-blue-soft);
+    color: var(--yna-blue);
+  }
+  .sort-pills {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .sort-pill {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .sort-pill.active {
+    background: var(--yna-blue);
+    border-color: var(--yna-blue);
+    color: #fff;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+  }
+
+  /* Feed Health Panel */
+  .feed-panel {
+    display: none;
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 22px;
+  }
+  .feed-panel.open { display: block; }
+  .feed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .feed-chip {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot-ok { background: var(--ok); }
+  .dot-fail { background: var(--yna-red); }
+
+  /* Section Header (Yonhap style bold black + blue accent) */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .sec-head:first-child { margin-top: 0; }
+  .sec-head.t1 { border-bottom-color: var(--yna-blue); }
+  .sec-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-head.t1 .sec-title { color: var(--yna-blue); }
+  .sec-sub {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  /* Hero Featured Layout (Top Tier 1) */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .search-input { width: 100%; }
+  }
+  .hero-main {
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    border: 1.5px solid #cfe0f5;
+    border-top: 4px solid var(--yna-blue);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: box-shadow 0.18s, transform 0.18s;
+  }
+  .hero-main:hover {
+    box-shadow: 0 8px 24px rgba(0, 82, 164, 0.1);
+    transform: translateY(-2px);
+  }
+  .hero-headline {
+    margin: 10px 0 10px;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .hero-main:hover .hero-headline { color: var(--yna-blue); }
+  .hero-summary {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 3-Column Card Grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 1040px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 660px) { .card-grid { grid-template-columns: 1fr; } }
+
+  .news-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+  }
+  .news-card:hover {
+    border-color: var(--yna-blue);
+    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.07);
+    transform: translateY(-2px);
+  }
+  .news-card.tier-1 { border-top: 3px solid var(--yna-blue); }
+  .news-card.tier-2 { border-top: 3px solid #475569; }
+  .news-card.tier-3 { border-top: 3px solid #cbd5e1; }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .meta-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .excl-tag {
+    background: var(--yna-red-soft);
+    color: var(--yna-red);
+    font-weight: 800;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .tier-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .tp-1 { background: var(--yna-blue-soft); color: var(--yna-blue); }
+  .tp-2 { background: #f1f5f9; color: #334155; }
+  .tp-3 { background: #f3f4f6; color: #6b7280; }
+  .media-txt { font-weight: 700; color: var(--ink); }
+  .time-txt { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+  .star-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: #cbd5e1;
+    padding: 0 2px;
+    line-height: 1;
+  }
+  .star-btn.starred { color: #f59e0b; }
+
+  .card-title {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.42;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .news-card:hover .card-title { color: var(--yna-blue); }
+
+  .card-summary {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-summary.empty { color: var(--ink-3); font-size: 12px; }
+
+  .angle-preview {
+    background: var(--bg-sub);
+    border-left: 3px solid var(--yna-blue);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    font-size: 12.2px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .angle-preview strong {
+    color: var(--yna-blue);
+    font-size: 11.5px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .angle-preview span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f3f5;
+    font-size: 11.5px;
+  }
+  .tag-list { display: flex; gap: 4px; flex-wrap: wrap; overflow: hidden; }
+  .tag-chip {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .status-dot-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .st-wip { background: #dbeafe; color: #1d4ed8; }
+  .st-done { background: #dcfce7; color: #15803d; }
+  .open-hint {
+    color: var(--yna-blue);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Slide-over Detail Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(520px, 100vw);
+    background: #fff;
+    z-index: 100;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.16);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fbff;
+  }
+  .drawer-head-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--yna-blue);
+    letter-spacing: -0.01em;
+  }
+  .drawer-close {
+    background: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .drawer-close:hover { background: #f1f5f9; color: var(--ink); }
+  .drawer-body {
+    padding: 22px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .d-headline {
+    margin: 10px 0 12px;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+  .d-summary {
+    font-size: 14px;
+    color: var(--ink-2);
+    background: var(--bg-sub);
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+  }
+  .d-box {
+    border: 1px solid #cfe0f5;
+    background: #f8fbff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .d-box h4 {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--yna-blue);
+  }
+  .d-box ul {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .d-box li { margin-bottom: 6px; }
+  .d-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .source-pill {
+    background: #fff;
+    border: 1px solid #bfd4ee;
+    color: var(--yna-blue);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .d-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .st-btn {
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .st-btn.active-star { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .st-btn.active-wip { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+  .st-btn.active-done { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .d-memo {
+    width: 100%;
+    min-height: 90px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+  }
+  .d-memo:focus { outline: none; border-color: var(--yna-blue); }
+  .drawer-foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn-primary {
+    background: var(--yna-blue);
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--yna-blue-hover); }
+
+  .empty-state {
+    background: var(--bg-sub);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+  .footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-sub);
+    padding: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+</style>
+</head>
+<body>
+
+<div class="util-bar">
+  <div class="util-inner">
+    <div class="ticker-wrap">
+      <span class="ticker-badge">최신 단독</span>
+      <a href="#" id="tickerLink" class="ticker-link" target="_blank" rel="noopener noreferrer">수집된 단독 기사를 불러오는 중...</a>
+    </div>
+    <div class="util-right">
+      <span id="updatedAt">업데이트: -</span>
+      <button class="util-btn" id="toggleFeedsBtn">피드 상태 (41)</button>
+      <button class="util-btn" onclick="location.reload()">새로고침 ↻</button>
+    </div>
+  </div>
+</div>
+
+<header class="header-main">
+  <div class="header-top">
+    <div class="logo-wrap">
+      <h1 class="logo-mark"><span class="logo-dot"></span>단독 데스크</h1>
+      <span class="logo-sub">금융·자본시장 전통 경제지 관점 브리핑</span>
+    </div>
+    <div class="search-group">
+      <input type="text" id="searchInput" class="search-input" placeholder="제목, 증권사·운용사, 키워드 검색" />
+      <select id="mediaFilter" class="select-clean">
+        <option value="all">전체 언론사</option>
+      </select>
+    </div>
+  </div>
+
+  <nav class="nav-bar">
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-tab="all">전체 <span class="tab-cnt" id="cntAll">0</span></button>
+      <button class="nav-tab" data-tab="1">증권·운용·자본시장 <span class="tab-cnt" id="cnt1">0</span></button>
+      <button class="nav-tab" data-tab="2">은행·보험·카드 <span class="tab-cnt" id="cnt2">0</span></button>
+      <button class="nav-tab" data-tab="3">일반 경제·산업 <span class="tab-cnt" id="cnt3">0</span></button>
+      <button class="nav-tab" data-tab="star">★ 관심 <span class="tab-cnt" id="cntStar">0</span></button>
+      <button class="nav-tab" data-tab="wip">✍ 취재중 <span class="tab-cnt" id="cntWip">0</span></button>
+    </div>
+    <div class="sort-pills">
+      <button class="sort-pill active" data-sort="tier">중요도순</button>
+      <button class="sort-pill" data-sort="latest">최신순</button>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="feed-panel" id="feedPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13.5px;">국내 언론사 RSS 수집 현황</strong>
+      <span id="feedPanelMeta" style="font-size:12px;color:#6b7280;"></span>
+    </div>
+    <div class="feed-grid" id="feedGrid"></div>
+  </section>
+
+  <div id="contentRoot"></div>
+</main>
+
+<footer class="footer">
+  단독 기사는 취재 단서로 활용하시고, 보도 전 해당 기업·금융당국 등 취재처를 통해 별도 사실 확인을 진행하세요.<br />
+  최신 기사를 다시 수집하려면 폴더의 <strong>단독수집_및_열기.bat</strong>을 실행하세요.
+</footer>
+
+<!-- Detail Slide-over Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="drawer-head-title" id="drawerKicker">전통 경제지 후속 취재 브리핑</span>
+    <button class="drawer-close" id="drawerClose" aria-label="닫기">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <a href="#" id="drawerOrigLink" class="btn-primary" target="_blank" rel="noopener noreferrer">원문 기사 보기 ↗</a>
+  </div>
+</aside>
+
+<script src="data/exclusives.js"></script>
+<script>
+(function() {
+  const DATA = window.__DANDOK_DATA__;
+  const STORAGE_KEY = 'dandok_desk_notes_v1';
+
+  let state = { tab: 'all', search: '', media: 'all', sort: 'tier', activeId: null };
+
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+    catch { return {}; }
+  }
+  function saveNotes(obj) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch {}
+  }
+  let notes = loadNotes();
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function stripExclPrefix(title) {
+    return String(title || '').replace(/^(\[단독\]|【단독】|<단독>|\(단독\)|\[특종\])\s*/, '');
+  }
+  function formatDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${mm}/${dd} ${hh}:${mi}`;
+  }
+
+  if (!DATA) {
+    document.getElementById('contentRoot').innerHTML =
+      '<div class="empty-state">수집된 데이터가 없습니다.<br><strong>단독수집_및_열기.bat</strong>을 먼저 실행해 주세요.</div>';
+    return;
+  }
+
+  // Top utility bar
+  document.getElementById('updatedAt').textContent = `업데이트 ${formatDate(DATA.updatedAt)} · ${DATA.stats.scannedItems.toLocaleString()}건 스캔`;
+  document.getElementById('toggleFeedsBtn').textContent = `피드 ${DATA.stats.okFeeds}/${DATA.stats.totalFeeds}`;
+
+  const latestArticle = [...(DATA.articles || [])].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))[0];
+  if (latestArticle) {
+    const tk = document.getElementById('tickerLink');
+    tk.textContent = `[${latestArticle.media}] ${stripExclPrefix(latestArticle.title)}`;
+    tk.href = latestArticle.link;
+  }
+
+  // Feed panel
+  document.getElementById('feedPanelMeta').textContent = `정상 ${DATA.stats.okFeeds}개 / 오류 ${DATA.stats.failFeeds}개`;
+  document.getElementById('feedGrid').innerHTML = (DATA.feeds || []).map(f => `
+    <div class="feed-chip">
+      <span><span class="dot ${f.status === 'ok' ? 'dot-ok' : 'dot-fail'}"></span><strong>${esc(f.media)}</strong> ${esc(f.section)}</span>
+      <span style="color:#6b7280;">${f.status === 'ok' ? `${f.items}건` : '오류'}</span>
+    </div>
+  `).join('');
+  document.getElementById('toggleFeedsBtn').addEventListener('click', () => {
+    document.getElementById('feedPanel').classList.toggle('open');
+  });
+
+  // Media dropdown
+  const medias = Array.from(new Set((DATA.articles || []).map(a => a.media))).sort();
+  const mediaSelect = document.getElementById('mediaFilter');
+  medias.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    mediaSelect.appendChild(opt);
+  });
+
+  function updateTabCounts() {
+    const arts = DATA.articles || [];
+    document.getElementById('cntAll').textContent = arts.length;
+    document.getElementById('cnt1').textContent = arts.filter(a => a.tier === 1).length;
+    document.getElementById('cnt2').textContent = arts.filter(a => a.tier === 2).length;
+    document.getElementById('cnt3').textContent = arts.filter(a => a.tier === 3).length;
+    document.getElementById('cntStar').textContent = arts.filter(a => (notes[a.id] || {}).status === 'star').length;
+    document.getElementById('cntWip').textContent = arts.filter(a => (notes[a.id] || {}).status === 'wip').length;
+  }
+
+  function renderCard(a, isHero) {
+    const rec = notes[a.id] || { status: '', memo: '' };
+    const cleanTitle = stripExclPrefix(a.title);
+    const tpClass = a.tier === 1 ? 'tp-1' : (a.tier === 2 ? 'tp-2' : 'tp-3');
+    const tpText = a.tier === 1 ? '증권·운용' : (a.tier === 2 ? '은행·보험·카드' : '일반경제');
+    const primaryAngle = (a.angles && a.angles[0]) ? a.angles[0] : '';
+    const tags = (a.tags || []).slice(0, 3).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
+    const statusBadge = rec.status === 'wip'
+      ? '<span class="status-dot-badge st-wip">취재중</span>'
+      : (rec.status === 'done' ? '<span class="status-dot-badge st-done">완료</span>' : '');
+
+    if (isHero) {
+      return `
+        <article class="hero-main" data-open="${esc(a.id)}">
+          <div>
+            <div class="card-meta">
+              <div class="meta-left">
+                <span class="excl-tag">단독</span>
+                <span class="tier-pill ${tpClass}">${tpText}</span>
+                <span class="media-txt">${esc(a.media)}</span>
+                <span class="time-txt">${formatDate(a.pubDate)}</span>
+              </div>
+              <button class="star-btn ${rec.status === 'star' ? 'starred' : ''}" data-star="${esc(a.id)}" title="관심 표시">${rec.status === 'star' ? '★' : '☆'}</button>
+            </div>
+            <h2 class="hero-headline">${esc(cleanTitle)}</h2>
+            <p class="hero-summary">${a.summary ? esc(a.summary) : 'RSS 요약문 미제공 매체입니다. 클릭해 후속 취재각과 원문을 확인하세요.'}</p>
+            <div class="angle-preview">
+              <strong>전통 경제지 후속 취재각</strong>
+              <span>${esc(primaryAngle)}</span>
+            </div>
+          </div>
+          <div class="card-foot">
+            <div class="tag-list">${tags}</div>
+            <span class="open-hint">취재각·메모 보기 →</span>
+          </div>
+        </article>
+      `;
+    }
+
+    return `
+      <article class="news-card tier-${a.tier}" data-open="${esc(a.id)}">
+        <div>
+          <div class="card-meta">
+            <div class="meta-left">
+              <span class="excl-tag">단독</span>
+              <span class="tier-pill ${tpClass}">${tpText}</span>
+              <span class="media-txt">${esc(a.media)}</span>
+              <span class="time-txt">${formatDate(a.pubDate)}</span>
+            </div>
+            <button class="star-btn ${rec.status === 'star' ? 'starred' : ''}" data-star="${esc(a.id)}" title="관심 표시">${rec.status === 'star' ? '★' : '☆'}</button>
+          </div>
+          <h3 class="card-title">${esc(cleanTitle)}</h3>
+          <p class="card-summary ${a.summary ? '' : 'empty'}">${a.summary ? esc(a.summary) : '요약 미제공 · 클릭해 원문 및 취재각 확인'}</p>
+          <div class="angle-preview">
+            <strong>후속 취재각</strong>
+            <span>${esc(primaryAngle)}</span>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="tag-list">${tags} ${statusBadge}</div>
+          <span class="open-hint">상세 →</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function render() {
+    updateTabCounts();
+    const q = state.search.trim().toLowerCase();
+    let list = (DATA.articles || []).filter(a => {
+      const rec = notes[a.id] || {};
+      if (state.tab === '1' || state.tab === '2' || state.tab === '3') {
+        if (String(a.tier) !== state.tab) return false;
+      } else if (state.tab === 'star' && rec.status !== 'star') return false;
+      else if (state.tab === 'wip' && rec.status !== 'wip') return false;
+
+      if (state.media !== 'all' && a.media !== state.media) return false;
+      if (q) {
+        const hay = [a.title, a.summary, a.media, (a.tags || []).join(' '), (a.angles || []).join(' '), rec.memo || ''].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (state.sort === 'latest') {
+      list.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+    } else {
+      list.sort((a, b) => (a.tier - b.tier) || (b.score - a.score) || (new Date(b.pubDate) - new Date(a.pubDate)));
+    }
+
+    const root = document.getElementById('contentRoot');
+    if (!list.length) {
+      root.innerHTML = '<div class="empty-state">조건에 맞는 단독 기사가 없습니다.</div>';
+      return;
+    }
+
+    // Yonhap-style Front Page Layout when on 'all' + 'tier' sort
+    if (state.tab === 'all' && state.sort === 'tier' && !q && state.media === 'all') {
+      const t1 = list.filter(a => a.tier === 1);
+      const t2 = list.filter(a => a.tier === 2);
+      const t3 = list.filter(a => a.tier === 3);
+      let html = '';
+
+      if (t1.length) {
+        html += `
+          <div class="sec-head t1">
+            <h2 class="sec-title">주요 단독 · 증권·운용·자본시장</h2>
+            <span class="sec-sub">${t1.length}건 · 카드를 클릭하면 취재각·취재처·메모가 열립니다</span>
+          </div>
+        `;
+        if (t1.length >= 2) {
+          const hero = t1[0];
+          const side = t1.slice(1, 3);
+          const rest = t1.slice(3);
+          html += `
+            <div class="hero-grid">
+              ${renderCard(hero, true)}
+              <div class="hero-side">${side.map(a => renderCard(a, false)).join('')}</div>
+            </div>
+          `;
+          if (rest.length) html += `<div class="card-grid">${rest.map(a => renderCard(a, false)).join('')}</div>`;
+        } else {
+          html += `<div class="card-grid">${t1.map(a => renderCard(a, false)).join('')}</div>`;
+        }
+      }
+
+      if (t2.length) {
+        html += `
+          <div class="sec-head">
+            <h2 class="sec-title">은행·보험·카드·금융당국 단독</h2>
+            <span class="sec-sub">${t2.length}건</span>
+          </div>
+          <div class="card-grid">${t2.map(a => renderCard(a, false)).join('')}</div>
+        `;
+      }
+
+      if (t3.length) {
+        html += `
+          <div class="sec-head">
+            <h2 class="sec-title">일반 경제·산업 단독</h2>
+            <span class="sec-sub">${t3.length}건</span>
+          </div>
+          <div class="card-grid">${t3.map(a => renderCard(a, false)).join('')}</div>
+        `;
+      }
+
+      root.innerHTML = html;
+    } else {
+      root.innerHTML = `<div class="card-grid">${list.map(a => renderCard(a, false)).join('')}</div>`;
+    }
+  }
+
+  // Drawer logic
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('drawerBackdrop');
+
+  function openDrawer(id) {
+    const a = (DATA.articles || []).find(x => x.id === id);
+    if (!a) return;
+    state.activeId = id;
+    const rec = notes[id] || { status: '', memo: '' };
+    document.getElementById('drawerKicker').textContent = `${a.tierLabel} · ${a.media} ${a.section}`;
+    document.getElementById('drawerOrigLink').href = a.link;
+
+    const tagsHtml = (a.tags || []).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
+    const anglesHtml = (a.angles || []).map(x => `<li>${esc(x)}</li>`).join('');
+    const sourcesHtml = (a.sources || []).map(s => `<span class="source-pill">${esc(s)}</span>`).join('');
+
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="meta-left" style="margin-bottom:6px;">
+        <span class="excl-tag">단독</span>
+        <span class="media-txt">${esc(a.media)}</span>
+        <span class="time-txt">${formatDate(a.pubDate)}</span>
+      </div>
+      <h2 class="d-headline">${esc(stripExclPrefix(a.title))}</h2>
+      <div class="d-summary">${a.summary ? esc(a.summary) : 'RSS에서 요약문을 제공하지 않는 매체입니다. 아래 [원문 기사 보기] 버튼을 눌러 본문을 확인하세요.'}</div>
+      ${tagsHtml ? `<div class="tag-list" style="margin-bottom:16px;">${tagsHtml}</div>` : ''}
+      <div class="d-box">
+        <h4>전통 경제지 관점 후속 취재각</h4>
+        <ul>${anglesHtml}</ul>
+        <div class="d-sources">
+          <span style="font-size:12px;font-weight:700;color:#4e5968;align-self:center;">확인할 취재처:</span>
+          ${sourcesHtml}
+        </div>
+      </div>
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">내 취재 상태</div>
+      <div class="d-actions">
+        <button class="st-btn ${rec.status === 'star' ? 'active-star' : ''}" data-dstatus="star">★ 관심</button>
+        <button class="st-btn ${rec.status === 'wip' ? 'active-wip' : ''}" data-dstatus="wip">✍ 취재중</button>
+        <button class="st-btn ${rec.status === 'done' ? 'active-done' : ''}" data-dstatus="done">✓ 완료</button>
+      </div>
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">취재 메모 (자동 저장)</div>
+      <textarea id="drawerMemo" class="d-memo" placeholder="취재처 연락처, 확인 포인트, 데스크 보고용 메모를 적어두세요...">${esc(rec.memo || '')}</textarea>
+    `;
+
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    state.activeId = null;
+  }
+
+  document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+  document.getElementById('drawerBody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-dstatus]');
+    if (!btn || !state.activeId) return;
+    const id = state.activeId;
+    const val = btn.dataset.dstatus;
+    notes[id] = notes[id] || { status: '', memo: '' };
+    notes[id].status = (notes[id].status === val) ? '' : val;
+    saveNotes(notes);
+    openDrawer(id);
+    render();
+  });
+
+  document.getElementById('drawerBody').addEventListener('input', e => {
+    if (e.target.id !== 'drawerMemo' || !state.activeId) return;
+    const id = state.activeId;
+    notes[id] = notes[id] || { status: '', memo: '' };
+    notes[id].memo = e.target.value;
+    saveNotes(notes);
+  });
+
+  // Main events
+  document.getElementById('contentRoot').addEventListener('click', e => {
+    const starBtn = e.target.closest('[data-star]');
+    if (starBtn) {
+      e.stopPropagation();
+      const id = starBtn.dataset.star;
+      notes[id] = notes[id] || { status: '', memo: '' };
+      notes[id].status = (notes[id].status === 'star') ? '' : 'star';
+      saveNotes(notes);
+      render();
+      return;
+    }
+    const card = e.target.closest('[data-open]');
+    if (card) openDrawer(card.dataset.open);
+  });
+
+  document.getElementById('navTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.nav-tab');
+    if (!tab) return;
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    state.tab = tab.dataset.tab;
+    render();
+  });
+
+  document.querySelectorAll('.sort-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sort-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.sort = btn.dataset.sort;
+      render();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; render(); });
+  document.getElementById('mediaFilter').addEventListener('change', e => { state.media = e.target.value; render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
