@@ -1,45 +1,77 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>금융·자본시장 단독 데스크 | YNA 스타일 브리핑</title>
+<title>체킹 뉴스데스크 | 증권·금융·자본시장 실시간 브리핑</title>
 <style>
-  :root {
-    --yna-blue: #0052a4;
-    --yna-blue-hover: #003e7e;
-    --yna-blue-soft: #eef5fc;
-    --yna-red: #d9232e;
-    --yna-red-soft: #fef2f2;
-    --bg: #ffffff;
-    --bg-sub: #f7f8fa;
-    --border: #e5e8eb;
-    --border-strong: #d1d6db;
-    --ink: #111111;
-    --ink-2: #4e5968;
-    --ink-3: #8b95a1;
-    --ok: #0e9f6e;
+  :root,
+  [data-theme="light"] {
+    --brown-deep: #2c1e16;
+    --brown-mid: #4a3326;
+    --brown-soft: #f2ebe3;
+    --green-main: #1f6f50;
+    --green-hover: #16553c;
+    --green-soft: #e8f4ee;
+    --red-excl: #c92a2a;
+    --red-soft: #fdf0f0;
+    --pers-fg: #7c2d12;
+    --pers-bg: #ffedd5;
+    --bg: #f8f5f0;
+    --surface: #ffffff;
+    --bg-sub: #f3eee8;
+    --border: #e4dcd3;
+    --border-strong: #cfc3b6;
+    --ink: #231912;
+    --ink-2: #55463b;
+    --ink-3: #8a796b;
+    --shadow: 0 6px 20px rgba(44, 30, 22, 0.08);
     --radius: 10px;
   }
+
+  [data-theme="dark"] {
+    --brown-deep: #f4ece3;
+    --brown-mid: #d7c7b7;
+    --brown-soft: #2e241d;
+    --green-main: #43b581;
+    --green-hover: #58c996;
+    --green-soft: #173025;
+    --red-excl: #f87171;
+    --red-soft: #3b1919;
+    --pers-fg: #fdba74;
+    --pers-bg: #3b2314;
+    --bg: #16110e;
+    --surface: #211a15;
+    --bg-sub: #2a211b;
+    --border: #362a22;
+    --border-strong: #4c3b30;
+    --ink: #f3ece4;
+    --ink-2: #c5b6a8;
+    --ink-3: #928173;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --radius: 10px;
+  }
+
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, sans-serif;
     background: var(--bg);
     color: var(--ink);
-    line-height: 1.5;
+    line-height: 1.52;
     -webkit-font-smoothing: antialiased;
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
-  /* 1. Top Utility Bar (Yonhap style) */
+  /* 1. Top Utility Bar */
   .util-bar {
-    background: #f8f9fb;
+    background: var(--brown-soft);
     border-bottom: 1px solid var(--border);
     font-size: 12px;
     color: var(--ink-2);
   }
   .util-inner {
-    max-width: 1240px;
+    max-width: 1260px;
     margin: 0 auto;
     padding: 7px 20px;
     display: flex;
@@ -56,15 +88,16 @@
     flex: 1;
   }
   .ticker-badge {
-    background: var(--yna-red);
+    background: var(--green-main);
     color: #fff;
     font-size: 10.5px;
     font-weight: 800;
-    padding: 2px 6px;
-    border-radius: 3px;
+    padding: 2px 7px;
+    border-radius: 4px;
     flex-shrink: 0;
     letter-spacing: 0.02em;
   }
+  [data-theme="dark"] .ticker-badge { color: #0e1a14; }
   .ticker-link {
     color: var(--ink);
     text-decoration: none;
@@ -73,13 +106,30 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .ticker-link:hover { color: var(--yna-blue); text-decoration: underline; }
+  .ticker-link:hover { color: var(--green-main); text-decoration: underline; }
   .util-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-soft);
+    color: var(--green-main);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green-main);
   }
   .util-btn {
     background: none;
@@ -90,125 +140,150 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .util-btn:hover { color: var(--yna-blue); }
+  .util-btn:hover { color: var(--green-main); }
+  .theme-toggle {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .theme-toggle:hover { border-color: var(--green-main); color: var(--green-main); }
 
-  /* 2. Masthead + Navigation (Yonhap clean white + blue underline) */
+  /* 2. Centered Editorial Masthead */
   .header-main {
-    background: #fff;
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 40;
   }
-  .header-top {
-    max-width: 1240px;
+  .masthead-center {
+    max-width: 1260px;
     margin: 0 auto;
-    padding: 16px 20px 12px;
+    padding: 18px 20px 10px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .logo-wrap {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
+    text-align: center;
+    gap: 4px;
+    position: relative;
   }
   .logo-mark {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--brown-deep);
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    color: var(--yna-blue);
-    margin: 0;
+    gap: 9px;
   }
-  .logo-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--yna-red);
+  .logo-emblem {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background: var(--green-main);
     display: inline-block;
+    transform: rotate(45deg);
+  }
+  .logo-accent {
+    color: var(--green-main);
   }
   .logo-sub {
     font-size: 12.5px;
     color: var(--ink-3);
     font-weight: 500;
   }
+
+  .toolbar-row {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 8px 20px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+  }
   .search-group {
     display: flex;
     align-items: center;
     gap: 8px;
+    padding: 6px 0;
   }
   .search-input {
-    width: 260px;
-    padding: 8px 12px;
-    border: 1.5px solid var(--border-strong);
-    border-radius: 6px;
-    font-size: 13px;
-    color: var(--ink);
-    background: #fff;
-    transition: border-color 0.15s;
-  }
-  .search-input:focus { outline: none; border-color: var(--yna-blue); }
-  .select-clean {
-    padding: 8px 10px;
+    width: 240px;
+    padding: 6px 12px;
     border: 1px solid var(--border-strong);
     border-radius: 6px;
     font-size: 12.5px;
+    background: var(--bg);
     color: var(--ink);
-    background: #fff;
+  }
+  .search-input:focus { outline: none; border-color: var(--green-main); background: var(--surface); }
+  .select-clean {
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 12.5px;
+    background: var(--bg);
+    color: var(--ink);
     cursor: pointer;
   }
 
-  /* Category Tabs */
+  /* Navigation Tabs */
   .nav-bar {
-    max-width: 1240px;
+    max-width: 1260px;
     margin: 0 auto;
     padding: 0 20px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
     overflow-x: auto;
   }
   .nav-tabs {
     display: flex;
-    gap: 4px;
+    gap: 2px;
+    align-items: center;
   }
   .nav-tab {
     background: none;
     border: none;
     border-bottom: 3px solid transparent;
-    padding: 11px 14px;
-    font-size: 14px;
+    padding: 11px 12px 9px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--ink-2);
     cursor: pointer;
     white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 6px;
     transition: color 0.15s, border-color 0.15s;
   }
-  .nav-tab:hover { color: var(--yna-blue); }
+  .nav-tab:hover { color: var(--green-main); }
   .nav-tab.active {
-    color: var(--yna-blue);
-    border-bottom-color: var(--yna-blue);
+    color: var(--green-main);
+    border-bottom-color: var(--green-main);
   }
   .tab-cnt {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
+    margin-left: 3px;
     padding: 1px 6px;
-    border-radius: 10px;
-    background: #f1f3f5;
+    border-radius: 999px;
+    background: var(--bg-sub);
     color: var(--ink-2);
   }
   .nav-tab.active .tab-cnt {
-    background: var(--yna-blue-soft);
-    color: var(--yna-blue);
+    background: var(--green-soft);
+    color: var(--green-main);
   }
   .sort-pills {
     display: flex;
@@ -216,124 +291,155 @@
     flex-shrink: 0;
   }
   .sort-pill {
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-2);
     padding: 4px 10px;
+    border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--ink-2);
     cursor: pointer;
   }
   .sort-pill.active {
-    background: var(--yna-blue);
-    border-color: var(--yna-blue);
-    color: #fff;
+    background: var(--brown-deep);
+    border-color: var(--brown-deep);
+    color: var(--surface);
   }
 
-  /* Main Container */
+  /* 3. Main Container */
   .container {
-    max-width: 1240px;
+    max-width: 1260px;
     margin: 0 auto;
-    padding: 24px 20px 48px;
+    padding: 20px 20px 56px;
   }
 
-  /* Feed Health Panel */
+  /* Feed status drawer */
   .feed-panel {
     display: none;
-    background: var(--bg-sub);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 22px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
   }
   .feed-panel.open { display: block; }
   .feed-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
     margin-top: 10px;
   }
   .feed-chip {
-    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 9px;
+    background: var(--bg-sub);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 6px 10px;
-    font-size: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    font-size: 11.5px;
+    color: var(--ink);
   }
   .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
-  .dot-ok { background: var(--ok); }
-  .dot-fail { background: var(--yna-red); }
+  .dot-ok { background: var(--green-main); }
+  .dot-fail { background: var(--red-excl); }
 
-  /* Section Header (Yonhap style bold black + blue accent) */
+  /* Section Headers */
   .sec-head {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin: 28px 0 14px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--ink);
+    align-items: baseline;
+    border-bottom: 2px solid var(--brown-mid);
+    padding-bottom: 8px;
+    margin: 26px 0 16px;
+    gap: 10px;
   }
-  .sec-head:first-child { margin-top: 0; }
-  .sec-head.t1 { border-bottom-color: var(--yna-blue); }
+  .sec-head:first-child { margin-top: 2px; }
+  .sec-head.t1 { border-bottom-color: var(--green-main); }
   .sec-title {
     margin: 0;
     font-size: 18px;
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: -0.02em;
+    color: var(--brown-deep);
+  }
+  .sec-head.t1 .sec-title { color: var(--green-main); }
+  .sec-more-btn {
+    background: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-main);
+    cursor: pointer;
+  }
+  .sec-more-btn:hover { background: var(--green-soft); }
+
+  /* Quick External Bars */
+  .report-links-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-  }
-  .sec-head.t1 .sec-title { color: var(--yna-blue); }
-  .sec-sub {
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    background: var(--brown-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
     font-size: 12.5px;
-    color: var(--ink-3);
-    font-weight: 500;
   }
+  .report-links-bar strong { color: var(--brown-deep); margin-right: 4px; }
+  .report-ext-link {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--green-main);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .report-ext-link:hover { background: var(--green-soft); border-color: var(--green-main); }
 
-  /* Hero Featured Layout (Top Tier 1) */
+  /* Hero Front Page Grid */
   .hero-grid {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
-    gap: 16px;
-    margin-bottom: 28px;
+    gap: 18px;
+    margin-bottom: 20px;
   }
-  @media (max-width: 900px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .search-input { width: 100%; }
-  }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
   .hero-main {
-    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
-    border: 1.5px solid #cfe0f5;
-    border-top: 4px solid var(--yna-blue);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--green-main);
     border-radius: var(--radius);
-    padding: 22px 24px;
+    padding: 20px 22px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
-    transition: box-shadow 0.18s, transform 0.18s;
+    transition: box-shadow 0.18s, transform 0.18s, border-color 0.18s;
   }
   .hero-main:hover {
-    box-shadow: 0 8px 24px rgba(0, 82, 164, 0.1);
+    border-color: var(--green-main);
+    box-shadow: var(--shadow);
     transform: translateY(-2px);
   }
   .hero-headline {
-    margin: 10px 0 10px;
-    font-size: 22px;
+    margin: 8px 0 10px;
+    font-size: 21px;
     font-weight: 900;
-    line-height: 1.35;
+    line-height: 1.38;
     letter-spacing: -0.025em;
     color: var(--ink);
   }
-  .hero-main:hover .hero-headline { color: var(--yna-blue); }
+  .hero-main:hover .hero-headline { color: var(--green-main); }
   .hero-summary {
-    margin: 0 0 14px;
-    font-size: 14px;
+    margin: 0 0 12px;
+    font-size: 13.5px;
     color: var(--ink-2);
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -346,6 +452,64 @@
     gap: 12px;
   }
 
+  /* Thumbnails */
+  .hero-thumb-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 260px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-sub);
+    margin-bottom: 14px;
+  }
+  .hero-thumb-wrap img,
+  .card-thumb-wrap img,
+  .side-thumb-wrap img,
+  .d-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+  .hero-main:hover .hero-thumb-wrap img,
+  .news-card:hover .card-thumb-wrap img,
+  .news-card:hover .side-thumb-wrap img {
+    transform: scale(1.03);
+  }
+  .card-thumb-wrap {
+    width: calc(100% + 36px);
+    margin: -16px -18px 14px -18px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--bg-sub);
+    border-bottom: 1px solid var(--border);
+  }
+  .side-body-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .side-body-text { flex: 1; min-width: 0; }
+  .side-thumb-wrap {
+    width: 106px;
+    height: 80px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+  }
+  .d-thumb-wrap {
+    width: 100%;
+    max-height: 240px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-sub);
+    margin: 12px 0 14px;
+    border: 1px solid var(--border);
+  }
+
   /* 3-Column Card Grid */
   .card-grid {
     display: grid;
@@ -356,24 +520,25 @@
   @media (max-width: 660px) { .card-grid { grid-template-columns: 1fr; } }
 
   .news-card {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow: hidden;
     cursor: pointer;
     transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
   }
   .news-card:hover {
-    border-color: var(--yna-blue);
-    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.07);
+    border-color: var(--green-main);
+    box-shadow: var(--shadow);
     transform: translateY(-2px);
   }
-  .news-card.tier-1 { border-top: 3px solid var(--yna-blue); }
-  .news-card.tier-2 { border-top: 3px solid #475569; }
-  .news-card.tier-3 { border-top: 3px solid #cbd5e1; }
+  .news-card.tier-1 { border-top: 3px solid var(--green-main); }
+  .news-card.tier-2 { border-top: 3px solid var(--brown-mid); }
+  .news-card.tier-3 { border-top: 3px solid var(--border-strong); }
 
   .card-meta {
     display: flex;
@@ -383,10 +548,18 @@
     margin-bottom: 8px;
     font-size: 12px;
   }
-  .meta-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .meta-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .excl-tag {
-    background: var(--yna-red-soft);
-    color: var(--yna-red);
+    background: var(--red-soft);
+    color: var(--red-excl);
+    font-weight: 800;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .pers-tag {
+    background: var(--pers-bg);
+    color: var(--pers-fg);
     font-weight: 800;
     font-size: 11px;
     padding: 1px 6px;
@@ -398,9 +571,16 @@
     padding: 1px 6px;
     border-radius: 4px;
   }
-  .tp-1 { background: var(--yna-blue-soft); color: var(--yna-blue); }
-  .tp-2 { background: #f1f5f9; color: #334155; }
-  .tp-3 { background: #f3f4f6; color: #6b7280; }
+  .tp-securities { background: var(--green-soft); color: var(--green-main); }
+  .tp-bank_finance { background: var(--brown-soft); color: var(--brown-mid); }
+  .tp-dart { background: #e0f2fe; color: #0369a1; }
+  [data-theme="dark"] .tp-dart { background: #142a38; color: #7dd3fc; }
+  .tp-finance_reports { background: #fef3c7; color: #b45309; }
+  [data-theme="dark"] .tp-finance_reports { background: #362811; color: #fcd34d; }
+  .tp-policy_politics { background: #ede9fe; color: #5b21b6; }
+  [data-theme="dark"] .tp-policy_politics { background: #291f3d; color: #c4b5fd; }
+  .tp-market_recap { background: var(--bg-sub); color: var(--ink-2); }
+
   .media-txt { font-weight: 700; color: var(--ink); }
   .time-txt { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 
@@ -409,7 +589,7 @@
     border: none;
     font-size: 16px;
     cursor: pointer;
-    color: #cbd5e1;
+    color: var(--border-strong);
     padding: 0 2px;
     line-height: 1;
   }
@@ -427,10 +607,10 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .news-card:hover .card-title { color: var(--yna-blue); }
+  .news-card:hover .card-title { color: var(--green-main); }
 
   .card-summary {
-    margin: 0 0 12px;
+    margin: 0 0 10px;
     font-size: 13px;
     color: var(--ink-2);
     display: -webkit-box;
@@ -440,19 +620,42 @@
   }
   .card-summary.empty { color: var(--ink-3); font-size: 12px; }
 
-  .angle-preview {
+  .context-preview {
     background: var(--bg-sub);
-    border-left: 3px solid var(--yna-blue);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.46;
+  }
+  .context-preview strong {
+    color: var(--brown-deep);
+    font-size: 11.2px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .context-preview span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .angle-preview {
+    background: var(--green-soft);
+    border-left: 3px solid var(--green-main);
     border-radius: 0 6px 6px 0;
     padding: 8px 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     font-size: 12.2px;
     color: var(--ink);
     line-height: 1.45;
   }
   .angle-preview strong {
-    color: var(--yna-blue);
-    font-size: 11.5px;
+    color: var(--green-main);
+    font-size: 11.3px;
     display: block;
     margin-bottom: 2px;
   }
@@ -469,13 +672,13 @@
     align-items: center;
     gap: 8px;
     padding-top: 10px;
-    border-top: 1px solid #f1f3f5;
+    border-top: 1px solid var(--border);
     font-size: 11.5px;
   }
   .tag-list { display: flex; gap: 4px; flex-wrap: wrap; overflow: hidden; }
   .tag-chip {
-    background: #f1f5f9;
-    color: #475569;
+    background: var(--bg-sub);
+    color: var(--ink-2);
     padding: 2px 6px;
     border-radius: 4px;
     font-weight: 600;
@@ -487,10 +690,10 @@
     border-radius: 4px;
     flex-shrink: 0;
   }
-  .st-wip { background: #dbeafe; color: #1d4ed8; }
-  .st-done { background: #dcfce7; color: #15803d; }
+  .st-wip { background: var(--green-soft); color: var(--green-main); }
+  .st-done { background: var(--brown-soft); color: var(--brown-deep); }
   .open-hint {
-    color: var(--yna-blue);
+    color: var(--green-main);
     font-weight: 700;
     white-space: nowrap;
   }
@@ -499,7 +702,7 @@
   .drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.42);
+    background: rgba(18, 12, 8, 0.55);
     z-index: 90;
     opacity: 0;
     pointer-events: none;
@@ -511,10 +714,10 @@
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(520px, 100vw);
-    background: #fff;
+    width: min(540px, 100vw);
+    background: var(--surface);
     z-index: 100;
-    box-shadow: -8px 0 32px rgba(0,0,0,0.16);
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.28);
     transform: translateX(100%);
     transition: transform 0.22s ease;
     display: flex;
@@ -527,25 +730,23 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #f8fbff;
+    background: var(--brown-soft);
   }
   .drawer-head-title {
     font-size: 13px;
     font-weight: 800;
-    color: var(--yna-blue);
-    letter-spacing: -0.01em;
+    color: var(--green-main);
   }
   .drawer-close {
-    background: none;
+    background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: 6px;
     width: 30px;
     height: 30px;
     font-size: 16px;
     cursor: pointer;
-    color: var(--ink-2);
+    color: var(--ink);
   }
-  .drawer-close:hover { background: #f1f5f9; color: var(--ink); }
   .drawer-body {
     padding: 22px;
     overflow-y: auto;
@@ -557,6 +758,7 @@
     font-weight: 900;
     line-height: 1.4;
     letter-spacing: -0.02em;
+    color: var(--ink);
   }
   .d-summary {
     font-size: 14px;
@@ -564,11 +766,30 @@
     background: var(--bg-sub);
     padding: 14px;
     border-radius: 8px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
+  }
+  .d-context-box {
+    border: 1px solid var(--border-strong);
+    background: var(--brown-soft);
+    border-radius: 8px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+  }
+  .d-context-box h4 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--brown-deep);
+  }
+  .d-context-box p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.6;
   }
   .d-box {
-    border: 1px solid #cfe0f5;
-    background: #f8fbff;
+    border: 1px solid var(--green-main);
+    background: var(--green-soft);
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 18px;
@@ -577,7 +798,7 @@
     margin: 0 0 10px;
     font-size: 13.5px;
     font-weight: 800;
-    color: var(--yna-blue);
+    color: var(--green-main);
   }
   .d-box ul {
     margin: 0 0 12px;
@@ -591,12 +812,12 @@
     flex-wrap: wrap;
     gap: 6px;
     padding-top: 10px;
-    border-top: 1px dashed #cbd5e1;
+    border-top: 1px dashed var(--border-strong);
   }
   .source-pill {
-    background: #fff;
-    border: 1px solid #bfd4ee;
-    color: var(--yna-blue);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--green-main);
     padding: 3px 9px;
     border-radius: 999px;
     font-size: 12px;
@@ -612,26 +833,28 @@
     padding: 7px 12px;
     border-radius: 6px;
     border: 1px solid var(--border-strong);
-    background: #fff;
+    background: var(--surface);
     color: var(--ink-2);
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
   }
   .st-btn.active-star { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-  .st-btn.active-wip { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
-  .st-btn.active-done { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .st-btn.active-wip { background: var(--green-soft); border-color: var(--green-main); color: var(--green-main); }
+  .st-btn.active-done { background: var(--brown-soft); border-color: var(--brown-mid); color: var(--brown-deep); }
   .d-memo {
     width: 100%;
     min-height: 90px;
     padding: 10px 12px;
     border: 1px solid var(--border-strong);
     border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
     font-family: inherit;
     font-size: 13px;
     resize: vertical;
   }
-  .d-memo:focus { outline: none; border-color: var(--yna-blue); }
+  .d-memo:focus { outline: none; border-color: var(--green-main); }
   .drawer-foot {
     padding: 14px 22px;
     border-top: 1px solid var(--border);
@@ -640,7 +863,7 @@
     gap: 10px;
   }
   .btn-primary {
-    background: var(--yna-blue);
+    background: var(--green-main);
     color: #fff;
     text-decoration: none;
     padding: 10px 18px;
@@ -649,10 +872,11 @@
     font-weight: 700;
     display: inline-block;
   }
-  .btn-primary:hover { background: var(--yna-blue-hover); }
+  [data-theme="dark"] .btn-primary { color: #0e1a14; }
+  .btn-primary:hover { background: var(--green-hover); }
 
   .empty-state {
-    background: var(--bg-sub);
+    background: var(--surface);
     border: 1px dashed var(--border-strong);
     border-radius: var(--radius);
     padding: 48px 20px;
@@ -662,7 +886,7 @@
   }
   .footer {
     border-top: 1px solid var(--border);
-    background: var(--bg-sub);
+    background: var(--brown-soft);
     padding: 20px;
     text-align: center;
     font-size: 12px;
@@ -675,52 +899,57 @@
 <div class="util-bar">
   <div class="util-inner">
     <div class="ticker-wrap">
-      <span class="ticker-badge">최신 단독</span>
-      <a href="#" id="tickerLink" class="ticker-link" target="_blank" rel="noopener noreferrer">수집된 단독 기사를 불러오는 중...</a>
+      <span class="ticker-badge">증권·금융 주요</span>
+      <a href="#" id="tickerLink" class="ticker-link" target="_blank" rel="noopener noreferrer">체킹 뉴스데스크 데이터를 불러오는 중...</a>
     </div>
     <div class="util-right">
+      <span class="live-pill"><span class="live-dot"></span>5분 자동 모니터링</span>
       <span id="updatedAt">업데이트: -</span>
-      <button class="util-btn" id="toggleFeedsBtn">피드 상태 (41)</button>
-      <button class="util-btn" onclick="location.reload()">새로고침 ↻</button>
+      <button class="util-btn" id="toggleFeedsBtn">피드 상태</button>
+      <button class="theme-toggle" id="themeToggle" title="라이트/다크 모드 전환">🌙 다크</button>
     </div>
   </div>
 </div>
 
 <header class="header-main">
-  <div class="header-top">
-    <div class="logo-wrap">
-      <h1 class="logo-mark"><span class="logo-dot"></span>단독 데스크</h1>
-      <span class="logo-sub">금융·자본시장 전통 경제지 관점 브리핑</span>
-    </div>
-    <div class="search-group">
-      <input type="text" id="searchInput" class="search-input" placeholder="제목, 증권사·운용사, 키워드 검색" />
-      <select id="mediaFilter" class="select-clean">
-        <option value="all">전체 언론사</option>
-      </select>
-    </div>
+  <div class="masthead-center">
+    <h1 class="logo-mark">
+      <span class="logo-emblem"></span>
+      체킹 <span class="logo-accent">뉴스데스크</span>
+    </h1>
+    <span class="logo-sub">증권·자산운용·금융지주 · 금감원 DART 공시 실시간 취재 브리핑</span>
   </div>
 
-  <nav class="nav-bar">
+  <div class="toolbar-row">
     <div class="nav-tabs" id="navTabs">
-      <button class="nav-tab active" data-tab="all">전체 <span class="tab-cnt" id="cntAll">0</span></button>
-      <button class="nav-tab" data-tab="1">증권·운용·자본시장 <span class="tab-cnt" id="cnt1">0</span></button>
-      <button class="nav-tab" data-tab="2">은행·보험·카드 <span class="tab-cnt" id="cnt2">0</span></button>
-      <button class="nav-tab" data-tab="3">일반 경제·산업 <span class="tab-cnt" id="cnt3">0</span></button>
+      <button class="nav-tab active" data-tab="all">메인 (증권·금융) <span class="tab-cnt" id="cntAll">0</span></button>
+      <button class="nav-tab" data-tab="securities">증권·자산운용 <span class="tab-cnt" id="cntSec">0</span></button>
+      <button class="nav-tab" data-tab="bank_finance">은행·금융지주 <span class="tab-cnt" id="cntBank">0</span></button>
+      <button class="nav-tab" data-tab="dart">금감원 DART 공시 <span class="tab-cnt" id="cntDart">0</span></button>
+      <button class="nav-tab" data-tab="finance_reports">금융산업 리포트 <span class="tab-cnt" id="cntFinRep">0</span></button>
+      <button class="nav-tab" data-tab="policy_politics">당국·유관기관·정치권 <span class="tab-cnt" id="cntPol">0</span></button>
+      <button class="nav-tab" data-tab="market_recap">자본시장·시황 <span class="tab-cnt" id="cntMkt">0</span></button>
       <button class="nav-tab" data-tab="star">★ 관심 <span class="tab-cnt" id="cntStar">0</span></button>
       <button class="nav-tab" data-tab="wip">✍ 취재중 <span class="tab-cnt" id="cntWip">0</span></button>
     </div>
-    <div class="sort-pills">
-      <button class="sort-pill active" data-sort="tier">중요도순</button>
-      <button class="sort-pill" data-sort="latest">최신순</button>
+    <div class="search-group">
+      <input type="text" id="searchInput" class="search-input" placeholder="종목·증권사·인물·공시 검색" />
+      <select id="mediaFilter" class="select-clean">
+        <option value="all">전체 언론사</option>
+      </select>
+      <div class="sort-pills">
+        <button class="sort-pill active" data-sort="latest">최신순</button>
+        <button class="sort-pill" data-sort="score">중요도순</button>
+      </div>
     </div>
-  </nav>
+  </div>
 </header>
 
 <main class="container">
   <section class="feed-panel" id="feedPanel">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="font-size:13.5px;">국내 언론사 RSS 수집 현황</strong>
-      <span id="feedPanelMeta" style="font-size:12px;color:#6b7280;"></span>
+      <strong style="font-size:13.5px;">네이버 뉴스스탠드·국내 언론사 RSS 수집 현황</strong>
+      <span id="feedPanelMeta" style="font-size:12px;color:var(--ink-3);"></span>
     </div>
     <div class="feed-grid" id="feedGrid"></div>
   </section>
@@ -729,30 +958,43 @@
 </main>
 
 <footer class="footer">
-  단독 기사는 취재 단서로 활용하시고, 보도 전 해당 기업·금융당국 등 취재처를 통해 별도 사실 확인을 진행하세요.<br />
-  최신 기사를 다시 수집하려면 폴더의 <strong>단독수집_및_열기.bat</strong>을 실행하세요.
+  <strong>체킹 뉴스데스크</strong> · 모든 기사와 공시는 취재 단서로 활용하시고, 보도 전 해당 기업·금융당국 등 취재처를 통해 별도 사실 확인을 진행하세요.
 </footer>
 
 <!-- Detail Slide-over Drawer -->
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head">
-    <span class="drawer-head-title" id="drawerKicker">전통 경제지 후속 취재 브리핑</span>
+    <span class="drawer-head-title" id="drawerKicker">체킹 뉴스데스크 취재 브리핑</span>
     <button class="drawer-close" id="drawerClose" aria-label="닫기">×</button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
-    <a href="#" id="drawerOrigLink" class="btn-primary" target="_blank" rel="noopener noreferrer">원문 기사 보기 ↗</a>
+    <a href="#" id="drawerOrigLink" class="btn-primary" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
   </div>
 </aside>
 
 <script src="data/exclusives.js"></script>
 <script>
 (function() {
+  // Light / Dark theme persistence
+  const THEME_KEY = 'checking_newsdesk_theme_v1';
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'dark' ? '☀️ 라이트' : '🌙 다크';
+    try { localStorage.setItem(THEME_KEY, t); } catch {}
+  }
+  const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })();
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
   const DATA = window.__DANDOK_DATA__;
   const STORAGE_KEY = 'dandok_desk_notes_v1';
-
-  let state = { tab: 'all', search: '', media: 'all', sort: 'tier', activeId: null };
+  let state = { tab: 'all', search: '', media: 'all', sort: 'latest', activeId: null };
 
   function loadNotes() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
@@ -788,15 +1030,16 @@
     return;
   }
 
-  // Top utility bar
   document.getElementById('updatedAt').textContent = `업데이트 ${formatDate(DATA.updatedAt)} · ${DATA.stats.scannedItems.toLocaleString()}건 스캔`;
   document.getElementById('toggleFeedsBtn').textContent = `피드 ${DATA.stats.okFeeds}/${DATA.stats.totalFeeds}`;
 
-  const latestArticle = [...(DATA.articles || [])].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))[0];
-  if (latestArticle) {
+  const financeOnly = (DATA.articles || []).filter(a => a.category !== 'exclusive_other');
+  const latestTicker = [...financeOnly].filter(a => a.category === 'securities').sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))[0]
+    || [...financeOnly].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))[0];
+  if (latestTicker) {
     const tk = document.getElementById('tickerLink');
-    tk.textContent = `[${latestArticle.media}] ${stripExclPrefix(latestArticle.title)}`;
-    tk.href = latestArticle.link;
+    tk.textContent = `${latestTicker.isExclusive ? '[단독] ' : ''}${latestTicker.isPersonnel ? '[인사] ' : ''}[${latestTicker.media}] ${stripExclPrefix(latestTicker.title)}`;
+    tk.href = latestTicker.link;
   }
 
   // Feed panel
@@ -804,7 +1047,7 @@
   document.getElementById('feedGrid').innerHTML = (DATA.feeds || []).map(f => `
     <div class="feed-chip">
       <span><span class="dot ${f.status === 'ok' ? 'dot-ok' : 'dot-fail'}"></span><strong>${esc(f.media)}</strong> ${esc(f.section)}</span>
-      <span style="color:#6b7280;">${f.status === 'ok' ? `${f.items}건` : '오류'}</span>
+      <span style="color:var(--ink-3);">${f.status === 'ok' ? `${f.items}건` : '오류'}</span>
     </div>
   `).join('');
   document.getElementById('toggleFeedsBtn').addEventListener('click', () => {
@@ -812,7 +1055,7 @@
   });
 
   // Media dropdown
-  const medias = Array.from(new Set((DATA.articles || []).map(a => a.media))).sort();
+  const medias = Array.from(new Set(financeOnly.map(a => a.media))).sort();
   const mediaSelect = document.getElementById('mediaFilter');
   medias.forEach(m => {
     const opt = document.createElement('option');
@@ -821,70 +1064,126 @@
   });
 
   function updateTabCounts() {
-    const arts = DATA.articles || [];
+    const arts = (DATA.articles || []).filter(a => a.category !== 'exclusive_other');
     document.getElementById('cntAll').textContent = arts.length;
-    document.getElementById('cnt1').textContent = arts.filter(a => a.tier === 1).length;
-    document.getElementById('cnt2').textContent = arts.filter(a => a.tier === 2).length;
-    document.getElementById('cnt3').textContent = arts.filter(a => a.tier === 3).length;
+    document.getElementById('cntSec').textContent = arts.filter(a => a.category === 'securities').length;
+    document.getElementById('cntBank').textContent = arts.filter(a => a.category === 'bank_finance').length;
+    document.getElementById('cntDart').textContent = arts.filter(a => a.category === 'dart').length;
+    document.getElementById('cntFinRep').textContent = arts.filter(a => a.category === 'finance_reports').length;
+    document.getElementById('cntPol').textContent = arts.filter(a => a.category === 'policy_politics').length;
+    document.getElementById('cntMkt').textContent = arts.filter(a => a.category === 'market_recap').length;
     document.getElementById('cntStar').textContent = arts.filter(a => (notes[a.id] || {}).status === 'star').length;
     document.getElementById('cntWip').textContent = arts.filter(a => (notes[a.id] || {}).status === 'wip').length;
   }
 
-  function renderCard(a, isHero) {
+  function renderCard(a, isHero, isSide) {
     const rec = notes[a.id] || { status: '', memo: '' };
     const cleanTitle = stripExclPrefix(a.title);
-    const tpClass = a.tier === 1 ? 'tp-1' : (a.tier === 2 ? 'tp-2' : 'tp-3');
-    const tpText = a.tier === 1 ? '증권·운용' : (a.tier === 2 ? '은행·보험·카드' : '일반경제');
+    const cat = a.category || 'securities';
+    const tpClass = `tp-${cat}`;
+    const tpText = a.subBadge || a.categoryLabel || '금융';
+    const exclBadge = a.isExclusive ? '<span class="excl-tag">단독</span>' : '';
+    const persBadge = a.isPersonnel ? '<span class="pers-tag">인사</span>' : '';
+    const borderClass = (cat === 'securities' || cat === 'dart' || a.isPersonnel || a.isExclusive) ? 'tier-1' : (cat === 'bank_finance' || cat === 'policy_politics' ? 'tier-2' : 'tier-3');
     const primaryAngle = (a.angles && a.angles[0]) ? a.angles[0] : '';
+    const leadText = a.leadSummary || a.summary || '';
+    const ctxText = a.historyContext || '';
     const tags = (a.tags || []).slice(0, 3).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
     const statusBadge = rec.status === 'wip'
       ? '<span class="status-dot-badge st-wip">취재중</span>'
       : (rec.status === 'done' ? '<span class="status-dot-badge st-done">완료</span>' : '');
+    const imgUrl = a.image ? esc(a.image) : '';
 
     if (isHero) {
+      const heroThumb = imgUrl
+        ? `<div class="hero-thumb-wrap"><img src="${imgUrl}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></div>`
+        : '';
       return `
         <article class="hero-main" data-open="${esc(a.id)}">
           <div>
+            ${heroThumb}
             <div class="card-meta">
               <div class="meta-left">
-                <span class="excl-tag">단독</span>
-                <span class="tier-pill ${tpClass}">${tpText}</span>
+                ${exclBadge}${persBadge}
+                <span class="tier-pill ${tpClass}">${esc(tpText)}</span>
                 <span class="media-txt">${esc(a.media)}</span>
                 <span class="time-txt">${formatDate(a.pubDate)}</span>
               </div>
               <button class="star-btn ${rec.status === 'star' ? 'starred' : ''}" data-star="${esc(a.id)}" title="관심 표시">${rec.status === 'star' ? '★' : '☆'}</button>
             </div>
             <h2 class="hero-headline">${esc(cleanTitle)}</h2>
-            <p class="hero-summary">${a.summary ? esc(a.summary) : 'RSS 요약문 미제공 매체입니다. 클릭해 후속 취재각과 원문을 확인하세요.'}</p>
+            <p class="hero-summary">${leadText ? esc(leadText) : '클릭해 리드 요약·업계 맥락·취재 조언을 확인하세요.'}</p>
+            ${ctxText ? `<div class="context-preview"><strong>히스토리 · 업계 맥락</strong><span>${esc(ctxText)}</span></div>` : ''}
             <div class="angle-preview">
-              <strong>전통 경제지 후속 취재각</strong>
+              <strong>바로 써먹는 후속 취재 조언</strong>
               <span>${esc(primaryAngle)}</span>
             </div>
           </div>
           <div class="card-foot">
             <div class="tag-list">${tags}</div>
-            <span class="open-hint">취재각·메모 보기 →</span>
+            <span class="open-hint">브리핑·메모 보기 →</span>
           </div>
         </article>
       `;
     }
 
+    if (isSide) {
+      const sideThumb = imgUrl
+        ? `<div class="side-thumb-wrap"><img src="${imgUrl}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></div>`
+        : '';
+      return `
+        <article class="news-card ${borderClass}" data-open="${esc(a.id)}">
+          <div>
+            <div class="card-meta">
+              <div class="meta-left">
+                ${exclBadge}${persBadge}
+                <span class="tier-pill ${tpClass}">${esc(tpText)}</span>
+                <span class="media-txt">${esc(a.media)}</span>
+                <span class="time-txt">${formatDate(a.pubDate)}</span>
+              </div>
+              <button class="star-btn ${rec.status === 'star' ? 'starred' : ''}" data-star="${esc(a.id)}" title="관심 표시">${rec.status === 'star' ? '★' : '☆'}</button>
+            </div>
+            <div class="side-body-row">
+              <div class="side-body-text">
+                <h3 class="card-title">${esc(cleanTitle)}</h3>
+                <p class="card-summary ${leadText ? '' : 'empty'}">${leadText ? esc(leadText) : '클릭해 상세 브리핑 확인'}</p>
+              </div>
+              ${sideThumb}
+            </div>
+            <div class="angle-preview">
+              <strong>후속 취재 조언</strong>
+              <span>${esc(primaryAngle)}</span>
+            </div>
+          </div>
+          <div class="card-foot">
+            <div class="tag-list">${tags} ${statusBadge}</div>
+            <span class="open-hint">상세 →</span>
+          </div>
+        </article>
+      `;
+    }
+
+    const cardThumb = imgUrl
+      ? `<div class="card-thumb-wrap"><img src="${imgUrl}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></div>`
+      : '';
     return `
-      <article class="news-card tier-${a.tier}" data-open="${esc(a.id)}">
+      <article class="news-card ${borderClass}" data-open="${esc(a.id)}">
         <div>
+          ${cardThumb}
           <div class="card-meta">
             <div class="meta-left">
-              <span class="excl-tag">단독</span>
-              <span class="tier-pill ${tpClass}">${tpText}</span>
+              ${exclBadge}${persBadge}
+              <span class="tier-pill ${tpClass}">${esc(tpText)}</span>
               <span class="media-txt">${esc(a.media)}</span>
               <span class="time-txt">${formatDate(a.pubDate)}</span>
             </div>
             <button class="star-btn ${rec.status === 'star' ? 'starred' : ''}" data-star="${esc(a.id)}" title="관심 표시">${rec.status === 'star' ? '★' : '☆'}</button>
           </div>
           <h3 class="card-title">${esc(cleanTitle)}</h3>
-          <p class="card-summary ${a.summary ? '' : 'empty'}">${a.summary ? esc(a.summary) : '요약 미제공 · 클릭해 원문 및 취재각 확인'}</p>
+          <p class="card-summary ${leadText ? '' : 'empty'}">${leadText ? esc(leadText) : '클릭해 리드·업계 맥락·취재 조언 확인'}</p>
+          ${ctxText ? `<div class="context-preview"><strong>히스토리 · 업계 맥락</strong><span>${esc(ctxText)}</span></div>` : ''}
           <div class="angle-preview">
-            <strong>후속 취재각</strong>
+            <strong>후속 취재 조언</strong>
             <span>${esc(primaryAngle)}</span>
           </div>
         </div>
@@ -900,85 +1199,142 @@
     updateTabCounts();
     const q = state.search.trim().toLowerCase();
     let list = (DATA.articles || []).filter(a => {
+      if (a.category === 'exclusive_other') return false;
       const rec = notes[a.id] || {};
-      if (state.tab === '1' || state.tab === '2' || state.tab === '3') {
-        if (String(a.tier) !== state.tab) return false;
+      if (['securities', 'bank_finance', 'dart', 'finance_reports', 'market_recap', 'policy_politics'].includes(state.tab)) {
+        if (a.category !== state.tab) return false;
       } else if (state.tab === 'star' && rec.status !== 'star') return false;
       else if (state.tab === 'wip' && rec.status !== 'wip') return false;
 
       if (state.media !== 'all' && a.media !== state.media) return false;
       if (q) {
-        const hay = [a.title, a.summary, a.media, (a.tags || []).join(' '), (a.angles || []).join(' '), rec.memo || ''].join(' ').toLowerCase();
+        const hay = [a.title, a.summary, a.leadSummary, a.historyContext, a.media, a.categoryLabel, a.subBadge, (a.tags || []).join(' '), (a.angles || []).join(' '), rec.memo || ''].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    if (state.sort === 'latest') {
-      list.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+    if (state.sort === 'score') {
+      list.sort((a, b) => (b.score - a.score) || (new Date(b.pubDate) - new Date(a.pubDate)));
     } else {
-      list.sort((a, b) => (a.tier - b.tier) || (b.score - a.score) || (new Date(b.pubDate) - new Date(a.pubDate)));
+      list.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
     }
 
     const root = document.getElementById('contentRoot');
     if (!list.length) {
-      root.innerHTML = '<div class="empty-state">조건에 맞는 단독 기사가 없습니다.</div>';
+      root.innerHTML = '<div class="empty-state">조건에 맞는 증권·금융 기사 또는 공시가 없습니다.</div>';
       return;
     }
 
-    // Yonhap-style Front Page Layout when on 'all' + 'tier' sort
-    if (state.tab === 'all' && state.sort === 'tier' && !q && state.media === 'all') {
-      const t1 = list.filter(a => a.tier === 1);
-      const t2 = list.filter(a => a.tier === 2);
-      const t3 = list.filter(a => a.tier === 3);
+    if (state.tab === 'all' && !q && state.media === 'all') {
+      const secsAll = list.filter(a => a.category === 'securities');
+      const dartAll = list.filter(a => a.category === 'dart');
+      const banksAll = list.filter(a => a.category === 'bank_finance');
+      const finReps = list.filter(a => a.category === 'finance_reports');
+      const pols = list.filter(a => a.category === 'policy_politics');
+      const mkts = list.filter(a => a.category === 'market_recap');
       let html = '';
 
-      if (t1.length) {
+      if (secsAll.length) {
         html += `
           <div class="sec-head t1">
-            <h2 class="sec-title">주요 단독 · 증권·운용·자본시장</h2>
-            <span class="sec-sub">${t1.length}건 · 카드를 클릭하면 취재각·취재처·메모가 열립니다</span>
+            <h2 class="sec-title">증권사·자산운용사 핵심 이슈</h2>
+            <button class="sec-more-btn" data-jump="securities">증권·운용 전체 ${secsAll.length}건 →</button>
           </div>
         `;
-        if (t1.length >= 2) {
-          const hero = t1[0];
-          const side = t1.slice(1, 3);
-          const rest = t1.slice(3);
+        if (secsAll.length >= 2) {
+          const hero = secsAll[0];
+          const side = secsAll.slice(1, 3);
+          const rest = secsAll.slice(3, 9);
           html += `
             <div class="hero-grid">
-              ${renderCard(hero, true)}
-              <div class="hero-side">${side.map(a => renderCard(a, false)).join('')}</div>
+              ${renderCard(hero, true, false)}
+              <div class="hero-side">${side.map(a => renderCard(a, false, true)).join('')}</div>
             </div>
           `;
-          if (rest.length) html += `<div class="card-grid">${rest.map(a => renderCard(a, false)).join('')}</div>`;
+          if (rest.length) html += `<div class="card-grid">${rest.map(a => renderCard(a, false, false)).join('')}</div>`;
         } else {
-          html += `<div class="card-grid">${t1.map(a => renderCard(a, false)).join('')}</div>`;
+          html += `<div class="card-grid">${secsAll.map(a => renderCard(a, false, false)).join('')}</div>`;
         }
       }
 
-      if (t2.length) {
+      if (dartAll.length) {
         html += `
-          <div class="sec-head">
-            <h2 class="sec-title">은행·보험·카드·금융당국 단독</h2>
-            <span class="sec-sub">${t2.length}건</span>
+          <div class="sec-head t1">
+            <h2 class="sec-title">금감원 DART 증권사 공시</h2>
+            <button class="sec-more-btn" data-jump="dart">DART 공시 전체 ${dartAll.length}건 →</button>
           </div>
-          <div class="card-grid">${t2.map(a => renderCard(a, false)).join('')}</div>
+          <div class="card-grid">${dartAll.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
         `;
       }
 
-      if (t3.length) {
+      if (banksAll.length) {
         html += `
           <div class="sec-head">
-            <h2 class="sec-title">일반 경제·산업 단독</h2>
-            <span class="sec-sub">${t3.length}건</span>
+            <h2 class="sec-title">은행·금융지주 주요 이슈</h2>
+            <button class="sec-more-btn" data-jump="bank_finance">은행·금융지주 전체 ${banksAll.length}건 →</button>
           </div>
-          <div class="card-grid">${t3.map(a => renderCard(a, false)).join('')}</div>
+          <div class="card-grid">${banksAll.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
+        `;
+      }
+
+      if (finReps.length) {
+        html += `
+          <div class="sec-head t1">
+            <h2 class="sec-title">금융산업 리포트 (증권사·신용평가사)</h2>
+            <button class="sec-more-btn" data-jump="finance_reports">금융리포트 전체 ${finReps.length}건 →</button>
+          </div>
+          <div class="card-grid">${finReps.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
+        `;
+      }
+
+      if (pols.length) {
+        html += `
+          <div class="sec-head">
+            <h2 class="sec-title">금융당국·유관기관·정치권 금융</h2>
+            <button class="sec-more-btn" data-jump="policy_politics">당국·정치권 전체 ${pols.length}건 →</button>
+          </div>
+          <div class="card-grid">${pols.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
+        `;
+      }
+
+      if (mkts.length) {
+        html += `
+          <div class="sec-head">
+            <h2 class="sec-title">자본시장·시황</h2>
+            <button class="sec-more-btn" data-jump="market_recap">자본시장·시황 전체 ${mkts.length}건 →</button>
+          </div>
+          <div class="card-grid">${mkts.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
         `;
       }
 
       root.innerHTML = html;
     } else {
-      root.innerHTML = `<div class="card-grid">${list.map(a => renderCard(a, false)).join('')}</div>`;
+      let quickBar = '';
+      if (state.tab === 'finance_reports') {
+        quickBar = `
+          <div class="report-links-bar">
+            <strong>원문 리포트 바로가기:</strong>
+            <a class="report-ext-link" href="https://finance.naver.com/research/industry_list.naver" target="_blank" rel="noopener noreferrer">네이버 금융 산업리포트 ↗</a>
+            <a class="report-ext-link" href="https://finance.naver.com/research/company_list.naver" target="_blank" rel="noopener noreferrer">네이버 금융 종목리포트 ↗</a>
+            <a class="report-ext-link" href="https://consensus.hankyung.com/" target="_blank" rel="noopener noreferrer">한경 컨센서스 ↗</a>
+            <a class="report-ext-link" href="https://www.kisrating.com/research/total_search_new.do" target="_blank" rel="noopener noreferrer">한국신용평가(KIS) ↗</a>
+            <a class="report-ext-link" href="https://www.korearatings.com/cms/frBoardCon/boardList.do?MENU_ID=120" target="_blank" rel="noopener noreferrer">한국기업평가(KR) ↗</a>
+            <a class="report-ext-link" href="https://www.nicerating.com/research/specialReport.do" target="_blank" rel="noopener noreferrer">NICE신용평가 ↗</a>
+            <a class="report-ext-link" href="https://home.imeritz.com/" target="_blank" rel="noopener noreferrer">메리츠증권 리서치 ↗</a>
+          </div>
+        `;
+      } else if (state.tab === 'dart') {
+        quickBar = `
+          <div class="report-links-bar">
+            <strong>금감원 전자공시(DART) 바로가기:</strong>
+            <a class="report-ext-link" href="https://dart.fss.or.kr/dsac001/mainAll.do" target="_blank" rel="noopener noreferrer">DART 최근공시 전체 ↗</a>
+            <a class="report-ext-link" href="https://dart.fss.or.kr/dsab007/main.do" target="_blank" rel="noopener noreferrer">DART 상세검색 ↗</a>
+            <a class="report-ext-link" href="https://kind.krx.co.kr/" target="_blank" rel="noopener noreferrer">한국거래소 KIND 공시 ↗</a>
+          </div>
+        `;
+      }
+      root.innerHTML = `${quickBar}<div class="card-grid">${list.map(a => renderCard(a, false, false)).join('')}</div>`;
     }
   }
 
@@ -991,7 +1347,7 @@
     if (!a) return;
     state.activeId = id;
     const rec = notes[id] || { status: '', memo: '' };
-    document.getElementById('drawerKicker').textContent = `${a.tierLabel} · ${a.media} ${a.section}`;
+    document.getElementById('drawerKicker').textContent = `${a.categoryLabel || '금융'} · ${a.media} ${a.section}`;
     document.getElementById('drawerOrigLink').href = a.link;
 
     const tagsHtml = (a.tags || []).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
@@ -1000,18 +1356,29 @@
 
     document.getElementById('drawerBody').innerHTML = `
       <div class="meta-left" style="margin-bottom:6px;">
-        <span class="excl-tag">단독</span>
+        ${a.isExclusive ? '<span class="excl-tag">단독</span>' : ''}
+        ${a.isPersonnel ? '<span class="pers-tag">인사</span>' : ''}
+        <span class="tier-pill tp-${a.category || 'securities'}">${esc(a.subBadge || a.categoryLabel || '금융')}</span>
         <span class="media-txt">${esc(a.media)}</span>
         <span class="time-txt">${formatDate(a.pubDate)}</span>
       </div>
       <h2 class="d-headline">${esc(stripExclPrefix(a.title))}</h2>
-      <div class="d-summary">${a.summary ? esc(a.summary) : 'RSS에서 요약문을 제공하지 않는 매체입니다. 아래 [원문 기사 보기] 버튼을 눌러 본문을 확인하세요.'}</div>
+      ${a.image ? `<div class="d-thumb-wrap"><img src="${esc(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></div>` : ''}
+      <div class="d-summary">
+        <div style="font-size:11.5px;font-weight:800;color:var(--green-main);margin-bottom:4px;">${a.category === 'dart' ? '공시 핵심 내용 정리' : '기사 리드 · 핵심 요약'}</div>
+        ${esc(a.leadSummary || a.summary || '원문 링크에서 세부 내용을 확인하세요.')}
+      </div>
+      ${a.historyContext ? `
+      <div class="d-context-box">
+        <h4>${a.isPersonnel ? '인물·직급 히스토리 & 업계 맥락' : (a.category === 'dart' ? '공시 의미 · 시장 맥락' : '인물·이슈 히스토리 & 업계 맥락 (왜·어떻게 나왔나)')}</h4>
+        <p>${esc(a.historyContext)}</p>
+      </div>` : ''}
       ${tagsHtml ? `<div class="tag-list" style="margin-bottom:16px;">${tagsHtml}</div>` : ''}
       <div class="d-box">
-        <h4>전통 경제지 관점 후속 취재각</h4>
+        <h4>바로 써먹는 후속 취재 조언</h4>
         <ul>${anglesHtml}</ul>
         <div class="d-sources">
-          <span style="font-size:12px;font-weight:700;color:#4e5968;align-self:center;">확인할 취재처:</span>
+          <span style="font-size:12px;font-weight:700;color:var(--ink-2);align-self:center;">확인할 취재처:</span>
           ${sourcesHtml}
         </div>
       </div>
@@ -1061,8 +1428,18 @@
     saveNotes(notes);
   });
 
-  // Main events
   document.getElementById('contentRoot').addEventListener('click', e => {
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      const targetTab = jumpBtn.dataset.jump;
+      state.tab = targetTab;
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === targetTab);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const starBtn = e.target.closest('[data-star]');
     if (starBtn) {
       e.stopPropagation();
