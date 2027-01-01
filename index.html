@@ -1054,8 +1054,8 @@
     document.getElementById('feedPanel').classList.toggle('open');
   });
 
-  // Media dropdown
-  const medias = Array.from(new Set(financeOnly.map(a => a.media))).sort();
+  // Media dropdown (press outlets only — exclude DART brokerage names)
+  const medias = Array.from(new Set(financeOnly.filter(a => a.category !== 'dart').map(a => a.media))).sort();
   const mediaSelect = document.getElementById('mediaFilter');
   medias.forEach(m => {
     const opt = document.createElement('option');
