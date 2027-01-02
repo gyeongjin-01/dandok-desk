@@ -59,17 +59,39 @@ function Normalize-Url([string]$url) {
 }
 
 function Parse-PubDate([string]$raw) {
-    if ([string]::IsNullOrWhiteSpace($raw)) { return (To-KstIso (Get-KstNow)) }
+    $nowKst = Get-KstNow
+    if ([string]::IsNullOrWhiteSpace($raw)) { return (To-KstIso $nowKst) }
     $s = ($raw -replace '<!\[CDATA\[|\]\]>', '').Trim()
+    $s = $s -replace '\bKST\b', '+0900' -replace '\bGMT\b', '+0000' -replace '\bUTC\b', '+0000'
+
+    $hasExplicitOffset = ($s -match '([+-]\d{2}:?\d{2}|Z)$')
     $dt = [DateTimeOffset]::MinValue
-    if ([DateTimeOffset]::TryParse($s, [ref]$dt)) {
-        return (To-KstIso $dt)
+    $parsed = $false
+
+    if (-not $hasExplicitOffset) {
+        # Korean RSS feeds without timezone offset are KST (+09:00), NOT UTC!
+        $naive = [DateTime]::MinValue
+        if ([DateTime]::TryParse($s, [ref]$naive)) {
+            $dt = New-Object DateTimeOffset($naive.Year, $naive.Month, $naive.Day, $naive.Hour, $naive.Minute, $naive.Second, [TimeSpan]::FromHours(9))
+            $parsed = $true
+        }
     }
-    $s2 = $s -replace '\bKST\b', '+0900' -replace '\bGMT\b', '+0000'
-    if ([DateTimeOffset]::TryParse($s2, [ref]$dt)) {
-        return (To-KstIso $dt)
+    if (-not $parsed -and [DateTimeOffset]::TryParse($s, [ref]$dt)) {
+        $dt = $dt.ToOffset([TimeSpan]::FromHours(9))
+        $parsed = $true
     }
-    return (To-KstIso (Get-KstNow))
+    if (-not $parsed) { return (To-KstIso $nowKst) }
+
+    # Guard against Korean feeds that stamp KST wall-clock time as GMT/+0000 (creates +9h future timestamps)
+    if ($dt -gt $nowKst.AddMinutes(30)) {
+        $shifted = $dt.AddHours(-9)
+        if ($shifted -le $nowKst.AddMinutes(30)) {
+            $dt = $shifted
+        } else {
+            $dt = $nowKst
+        }
+    }
+    return (To-KstIso $dt)
 }
 
 function Normalize-ImageUrl([string]$imgUrl, [string]$pageUrl) {
@@ -84,6 +106,8 @@ function Normalize-ImageUrl([string]$imgUrl, [string]$pageUrl) {
         } catch {}
     }
     if ($u -notmatch '^https?://') { return '' }
+    # Filter out generic site logos / default OG placeholders
+    if ($u -match '(default_og|og_default|noimage|no_img|noimg|site_logo|press_logo|ci_logo|blank\.|spacer\.|icon_192|favicon)') { return '' }
     return $u
 }
 
@@ -210,20 +234,23 @@ $kwPressRelease = @(
 )
 $hardNewsGuardPattern = '(제재|과징금|검사|전수점검|적발|논란|불똥|무산|급락|급등|희망퇴직|성과급|합병|인수|매각|유상증자|상장폐지|소송|해킹|전산장애|해외\s*IP|IP\s*차단|충당금|신용등급|실적|순이익|영업이익|적자|흑자|공매도|중복상장|기업결합|금통위|기준금리)'
 
+$financeSubjectRegex = '(금융|은행|증권|자산운용|운용사|보험|생보|손보|카드사|캐피탈|저축은행|금융지주|신한|국민|KB|하나|우리|농협|NH|미래에셋|한국투자|삼성증권|키움|메리츠|대신증권|토스증권|카카오뱅크|케이뱅크|토스뱅크|금감원|금융위|한국은행|한은|거래소|금투협)'
+
 function Detect-IssueTopic([string]$title, [string]$summary, [bool]$isPers, [string]$cat) {
-    $t = "$title $summary"
-    if ($t -match '두나무|네이버파이낸셜|업비트.*합병|기업결합') { return '두나무·네이버·미래에셋 딜' }
-    if ($t -match '해킹|해외\s*IP|IP\s*차단|보안\s*전수점검|보안점검|전산장애|MTS.*보안|정보유출') { return '금융권 보안·MTS 해외IP 차단' }
-    if ($t -match '스테이블코인|원화코인|디지털자산|토큰증권|STO|가상자산|가상화폐|빗썸|업비트') { return '디지털자산·스테이블코인·STO' }
-    if ($t -match '성과급|임단협|특별상여') { return '금융권 성과급·임단협' }
-    if ($t -match '희망퇴직|조기퇴직|점포\s*축소') { return '금융권 희망퇴직·인력재편' }
-    if ($t -match 'ETF|TDF|퇴직연금|디폴트옵션|보수\s*인하|순자산|AUM|TIGER|KODEX') { return 'ETF·퇴직연금 점유율 경쟁' }
-    if ($t -match '배당|자사주|밸류업|주주환원|기업가치\s*제고') { return '배당·자사주·밸류업' }
-    if ($t -match '부동산\s*PF|부동산PF|브릿지론|충당금|신용등급|연체율') { return '부동산PF·신용등급·건전성' }
-    if ($t -match '발행어음|IMA|종투사|초대형IB|회사채|영구채') { return '종투사·IMA·회사채 자금조달' }
-    if ($t -match '중복상장|IPO|기업공개|유상증자|상장폐지|행동주의|블록딜') { return 'IPO·중복상장·자본시장 딜' }
-    if ($t -match '한국은행|한은|금통위|기준금리|세종\s*이전') { return '한국은행 금통위·통화정책' }
-    if ($t -match '가계부채|주담대|DSR|대출\s*규제|대출금리') { return '가계부채·대출규제·금리' }
+    # Use TITLE-first subject matching to prevent false-positive topic clustering
+    $titleHasFinSubj = ($title -match $financeSubjectRegex)
+    if ($title -match '두나무|네이버파이낸셜|업비트.*합병|기업결합') { return '두나무·네이버·미래에셋 딜' }
+    if ($title -match '해킹|해외\s*IP|IP\s*차단|보안\s*전수점검|보안점검|전산장애|MTS.*보안|정보유출' -and ($titleHasFinSubj -or $title -match 'MTS|HTS|주식앱|금융권')) { return '금융권 보안·MTS 해외IP 차단' }
+    if ($title -match '스테이블코인|원화코인|토큰증권|STO' -or ($title -match '디지털자산|가상자산' -and $titleHasFinSubj)) { return '디지털자산·스테이블코인·STO' }
+    if ($title -match '성과급|임단협|특별상여' -and $titleHasFinSubj) { return '금융권 성과급·임단협' }
+    if ($title -match '희망퇴직|조기퇴직|점포\s*축소' -and $titleHasFinSubj) { return '금융권 희망퇴직·인력재편' }
+    if ($title -match 'ETF|TDF|퇴직연금|디폴트옵션|보수\s*인하|순자산|AUM|TIGER|KODEX') { return 'ETF·퇴직연금 점유율 경쟁' }
+    if ($title -match '배당|자사주|밸류업|주주환원|기업가치\s*제고') { return '배당·자사주·밸류업' }
+    if ($title -match '부동산\s*PF|부동산PF|브릿지론|충당금|신용등급|연체율') { return '부동산PF·신용등급·건전성' }
+    if ($title -match '발행어음|IMA|종투사|초대형IB|회사채|영구채') { return '종투사·IMA·회사채 자금조달' }
+    if ($title -match '중복상장|IPO|기업공개|유상증자|상장폐지|행동주의|블록딜') { return 'IPO·중복상장·자본시장 딜' }
+    if ($title -match '한국은행|한은|금통위|기준금리|세종\s*이전') { return '한국은행 금통위·통화정책' }
+    if ($title -match '가계부채|주담대|DSR|대출\s*규제|대출금리') { return '가계부채·대출규제·금리' }
     if ($isPers) { return '금융권 주요 인사·조직개편' }
     if ($cat -eq 'dart') { return '증권사 금감원 DART 공시' }
     return ''
@@ -446,14 +473,16 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
         return ($missing | Select-Object -First 3) -join '·'
     }
 
+    $titleHasFinSubject = ($title -match $financeSubjectRegex)
+
     if ($isPersFlag) {
         # Identify person + rank for tailored history & industry context
         $rankFound = '주요 경영진·임원'
-        if ($text -match '(대표이사|신임 대표|대표|사장)') { $rankFound = '대표이사(CEO)' }
-        elseif ($text -match '(행장|은행장)') { $rankFound = '은행장' }
-        elseif ($text -match '(회장)') { $rankFound = '그룹 회장·협회장' }
-        elseif ($text -match '(금통위원|위원장|원장)') { $rankFound = '금융당국·한은 핵심 위원' }
-        elseif ($text -match '(부사장|부행장|전무|상무|본부장)') { $rankFound = '핵심 임원(부사장·본부장급)' }
+        if ($title -match '(대표이사|신임 대표|대표|사장)') { $rankFound = '대표이사(CEO)' }
+        elseif ($title -match '(행장|은행장)') { $rankFound = '은행장' }
+        elseif ($title -match '(회장)') { $rankFound = '그룹 회장·협회장' }
+        elseif ($title -match '(금통위원|위원장|원장)') { $rankFound = '금융당국·한은 핵심 위원' }
+        elseif ($title -match '(부사장|부행장|전무|상무|본부장)') { $rankFound = '핵심 임원(부사장·본부장급)' }
 
         $personHint = ''
         if ($title -match '([가-힣]{2,4})\s+(?:신한은행장|은행장|농협손보|신임\s*대표|대표이사|사장|회장|부사장|전무|상무)') {
@@ -473,73 +502,85 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
         $angles.Add("이번 인사에 맞춰 조직개편(부서 신설·통합)이나 후속 임원·본부장 인사가 언제 나오는지 체크")
         $sources.Add('해당 금융사 홍보팀·인사팀'); $sources.Add('금융지주 경영관리팀')
     }
-    elseif ($text -match '성과급') {
+    elseif ($title -match '성과급' -and $titleHasFinSubject) {
         $historyContext = "고금리·증시 변동성 속에서도 금융권 이자이익과 수수료 수익이 방어되면서 연말연초 노사 임단협 핵심 쟁점으로 성과급이 부상했습니다. 농협·신한 등 먼저 타결된 곳의 지급률이 업계 기준선(벤치마크) 역할을 해 아직 협의 중인 타사 노조의 협상 강도를 높이는 구조입니다."
-        if ($text -match '은행|농협|신한|국민|하나|우리') {
-            $otherBanks = Get-UnmentionedPeers $text $allBanks
+        if ($title -match '은행|농협|신한|국민|하나|우리') {
+            $otherBanks = Get-UnmentionedPeers $title $allBanks
             if (-not $otherBanks) { $otherBanks = '타 시중은행' }
             $angles.Add("아직 성과급이 확정 안 된 ${otherBanks}의 협의가 언제 끝나는지, 확정됐다면 몇 % 수준인지 확인")
             $angles.Add("증권사(미래에셋·한투·NH 등)도 올해 성과급 지급 시기와 전년 대비 인상 여부가 정해졌는지 체크")
             $sources.Add("${otherBanks} 홍보팀·노조"); $sources.Add('주요 증권사 홍보팀')
         } else {
-            $otherBrokers = Get-UnmentionedPeers $text $allBrokers
+            $otherBrokers = Get-UnmentionedPeers $title $allBrokers
             if (-not $otherBrokers) { $otherBrokers = '타 대형 증권사' }
             $angles.Add("${otherBrokers}의 올해 성과급 확정 시점과 지급률(%)이 전년보다 늘었는지 확인")
             $sources.Add("${otherBrokers} 홍보팀·노조")
         }
     }
-    elseif ($text -match '희망퇴직|조기퇴직|구조조정') {
+    elseif ($title -match '희망퇴직|조기퇴직|구조조정' -and $titleHasFinSubject) {
         $historyContext = "비대면·모바일 영업 확산과 점포 통폐합이 수년째 이어지면서 금융사들이 연말연초마다 특별퇴직금을 높여 고연차 인력 감축에 나서는 흐름입니다. 한 곳이 조건을 올리면 타사도 비슷한 조건을 맞추는 도미노 현상이 반복돼 왔습니다."
-        $otherPeers = if ($text -match '증권|운용') { Get-UnmentionedPeers $text $allBrokers } else { Get-UnmentionedPeers $text $allBanks }
+        $otherPeers = if ($title -match '증권|운용') { Get-UnmentionedPeers $title $allBrokers } else { Get-UnmentionedPeers $title $allBanks }
         if (-not $otherPeers) { $otherPeers = '타 금융사' }
         $angles.Add("${otherPeers}도 올해 희망퇴직 접수 일정이 잡혔는지, 특별퇴직금 조건(몇 개월 치·연령 기준)은 어떤지 확인")
         $angles.Add("신청 인원이 전년보다 늘었는지, 영업점 축소 계획과 맞물려 있는지 체크")
         $sources.Add("${otherPeers} 홍보팀"); $sources.Add('금융노조')
     }
-    elseif ($text -match '두나무|네이버파이낸셜|기업결합') {
+    elseif ($title -match '두나무|네이버파이낸셜|기업결합') {
         $historyContext = "네이버파이낸셜·두나무 20조원대 빅딜은 국내 핀테크·가상자산 판도를 바꿀 초대형 결합으로 추진됐으나 공정위가 시장 독점(스테이블코인·결제) 우려를 이유로 불허하면서 후폭풍이 금융권으로 번진 사안입니다. 과거 두나무 지분에 투자했던 미래에셋 등 증권사·금융사들은 지분 가치 하락과 엑시트(회수) 지연이라는 직접적 부담을 안게 됐습니다."
         $angles.Add("지분 보유 증권사(미래에셋 등)에 장부가 평가손실 반영 여부와 향후 지분 회수(엑시트) 계획을 직접 확인")
         $angles.Add("공정위 결정에 대한 불복·행정소송 여부 및 카카오·토스 등 경쟁 플랫폼의 반사이익 대응 체크")
         $sources.Add('미래에셋증권 등 지분 보유사 홍보팀'); $sources.Add('공정위·금융위 담당자')
     }
-    elseif ($text -match '합병|M&A|인수|우협|본입찰|매각|회생') {
+    elseif ($title -match '원화코인|스테이블코인|STO|토큰증권' -or ($title -match '디지털자산|가상자산' -and $titleHasFinSubject)) {
+        $historyContext = "미국 달러 스테이블코인 확산과 국내 디지털자산 2단계 입법·토큰증권(STO) 법제화 논의가 맞물리면서, 시중은행·금융지주·증권사들이 빅테크와 합종연횡해 원화 기반 코인·수탁 시장 선점에 나선 배경에서 나온 기사입니다."
+        $otherBrokers = Get-UnmentionedPeers $title $allBrokers
+        $angles.Add("아직 참여 안 한 타 금융지주·증권사(${otherBrokers})에 합류 계획이나 자체 추진 일정이 있는지 확인")
+        $angles.Add("실제 서비스 출시 목표 시점과 금융위 인가 신청이 언제쯤인지 체크")
+        $sources.Add('증권사·은행 디지털자산팀'); $sources.Add('금융위 담당과')
+    }
+    elseif ($title -match '비트코인|이더리움|가상자산|코인|암호화폐') {
+        $historyContext = "글로벌 지정학 리스크·미국 금리·유동성 변화에 따라 비트코인 등 가상자산 시세가 민감하게 출렁이면서, 국내 투자자 거래대금과 관련 테마주·거래소 수급에 직접 영향을 주는 시황 이슈입니다."
+        $angles.Add("국내 가상자산 거래소(업비트·빗썸) 거래대금 변화와 증권가 디지털자산 담당 애널리스트의 단기 변동성 코멘트 확인")
+        $angles.Add("가상자산 관련 상장사·ETF 수급에 미친 영향 체크")
+        $sources.Add('증권사 리서치센터'); $sources.Add('국내 가상자산 거래소 홍보팀')
+    }
+    elseif ($title -match '합병|M&A|인수|우협|본입찰|매각|회생') {
         $historyContext = "고금리 장기화와 PF 부실 정리 여파로 자금난을 겪는 기업 매물이 시장에 쏟아지면서, 현금 여력이 있는 전략적 투자자(SI)와 대형 증권사 IB·PEF가 회생기업·알짜 자회사 인수전에 뛰어드는 국면입니다."
         $angles.Add("주관사·인수 후보 측에 본계약 체결 일정과 인수금융 조달(어느 증권사·은행이 참여하는지) 확인")
         $angles.Add("경쟁 입찰자나 기존 채권단·FI 측의 반발이나 조건 변경 변수가 없는지 체크")
         $sources.Add('해당 기업·증권사 IB 홍보팀'); $sources.Add('매각 주관사')
     }
-    elseif ($text -match '중복상장|IPO|상장|투자조합|FI|블록딜|유상증자|자사주|행동주의') {
+    elseif ($title -match '중복상장|IPO|상장|투자조합|FI|블록딜|유상증자|자사주|행동주의') {
         $historyContext = "최근 자본시장에서 '코리아 디스카운트' 해소와 밸류업·주주환원 요구가 거세지면서, 과거 관행처럼 이뤄지던 모자회사 중복상장·유상증자에 대한 개인주주와 행동주의 펀드, 거래소(KRX)의 견제가 크게 강화된 배경에서 나온 이슈입니다."
         $angles.Add("회사 IR·주관사에 상장·증자 일정이 예정대로 가는지, 기존 주주 보호 대책(자사주 소각·주식배당 등)이 있는지 확인")
         $angles.Add("비슷한 이슈가 걸린 다른 상장 준비 기업들의 일정에도 영향이 없는지 체크")
         $sources.Add('해당 회사 IR팀'); $sources.Add('IPO 주관 증권사·KRX')
     }
-    elseif ($text -match 'ETF|펀드|운용|AUM|TDF|퇴직연금|보수|TIGER|KODEX') {
+    elseif ($title -match 'ETF|펀드|운용|AUM|TDF|퇴직연금|보수|TIGER|KODEX') {
         $historyContext = "개인·퇴직연금 자금이 개별 주식에서 ETF·TDF로 대거 이동하면서 삼성·미래에셋 등 대형 운용사 간 순자산(AUM) 점유율 쟁탈전과 총보수 인하 치킨게임이 극심해진 업계 흐름의 연장선입니다."
-        $otherAm = Get-UnmentionedPeers $text $allAssetMgrs
+        $otherAm = Get-UnmentionedPeers $title $allAssetMgrs
         if (-not $otherAm) { $otherAm = '타 대형 운용사' }
         $angles.Add("${otherAm}에 비슷한 상품 출시 계획이나 보수 인하 맞대응 여부가 있는지 확인")
         $angles.Add("최근 실제 자금 유입액이 얼마나 늘었는지 수치 확인")
         $sources.Add("${otherAm} ETF·마케팅팀"); $sources.Add('금융투자협회')
     }
-    elseif ($text -match '원화코인|스테이블코인|가상자산|STO|토큰증권|USDC|업비트|비트코인') {
-        $historyContext = "미국 달러 스테이블코인 확산과 국내 디지털자산 2단계 입법·토큰증권(STO) 법제화 논의가 맞물리면서, 시중은행·금융지주·증권사들이 빅테크와 합종연횡해 원화 기반 코인·수탁 시장 선점에 나선 배경에서 나온 기사입니다."
-        $otherBrokers = Get-UnmentionedPeers $text $allBrokers
-        $angles.Add("아직 참여 안 한 타 금융지주·증권사(${otherBrokers})에 합류 계획이나 자체 추진 일정이 있는지 확인")
-        $angles.Add("실제 서비스 출시 목표 시점과 금융위 인가 신청이 언제쯤인지 체크")
-        $sources.Add('증권사·은행 디지털자산팀'); $sources.Add('금융위 담당과')
-    }
-    elseif ($text -match '금감원|금융위|보안|점검|검사|제재|과징금|민원') {
-        $historyContext = "최근 금융권 해킹·전산장애·불완전판매 사고가 잇따르면서 금융당국이 사전 예방과 CEO 책임론(책무구조도)을 앞세워 전수점검·검사 강도를 높이고 있어 업계 부담이 커진 상황입니다."
-        $angles.Add("점검·제재 대상 금융사들에 실제 검사 일정이 잡혔는지, 어떤 부분을 중점적으로 보는지 확인")
-        $angles.Add("당국에 최종 결과·가이드라인 발표 시점이 언제인지, 타 업권(증권·운용 등)으로 확대될지 확인")
+    elseif ($title -match '금감원|금융위|해외\s*IP|빚투|주식앱|MTS' -or ($title -match '보안|점검|검사|제재|과징금|민원' -and $titleHasFinSubject)) {
+        $historyContext = "최근 금융권 해킹·전산장애·MTS 투자자 보호 이슈가 잇따르면서 금융당국이 사전 예방과 CEO 책임론(책무구조도)을 앞세워 전수점검·검사 강도를 높이고 있어 업계 부담이 커진 상황입니다."
+        $angles.Add("점검·제재 대상 증권사·금융사들에 실제 개선 일정이나 시스템 차단 적용 현황이 어떤지 확인")
+        $angles.Add("금융당국에 최종 가이드라인 발표 시점과 타 업권 확대 계획이 있는지 체크")
         $sources.Add('해당 금융사 홍보팀'); $sources.Add('금감원·금융위 대변인실')
     }
-    elseif ($text -match '한국은행|한은|금통위|기준금리|세종') {
+    elseif ($title -match '한국은행|한은|금통위|기준금리|세종') {
         $historyContext = "고환율·물가·가계부채 사이에서 통화정책 경로가 복잡해진 가운데, 금통위원 임기 만료와 한은 세종 이전 논란 등 정치·인사 변수까지 겹치며 채권·증시 참가자들의 이목이 집중된 사안입니다."
         $angles.Add("후임 인선·정책 결정 일정이 언제쯤 윤곽이 나오는지, 내부·시장 반응은 어떤지 확인")
         $angles.Add("금리 전망 변화에 대해 증권사 채권 애널리스트 1~2명에게 한 줄 코멘트 확보")
         $sources.Add('한국은행 공보관실'); $sources.Add('증권사 채권 애널리스트')
+    }
+    elseif ($title -match '매수\s*유지|목표가|영업이익.*전망|증권사는\s*왜|리포트|컨센서스' -and -not ($category -eq 'finance_reports')) {
+        $historyContext = "실적 부진이나 일회성 비용에도 증권사 리서치센터가 '매수(Buy)' 의견과 목표주가를 유지하는 관행은 국내 리서치 신뢰도 이슈와 맞물려 자주 도마에 오르는 자본시장 단골 주제입니다."
+        $angles.Add("해당 종목을 커버하는 증권사 애널리스트에게 목표주가·투자의견 유지 근거(일회성 비용 제외 실적 등)를 직접 확인")
+        $angles.Add("최근 1년 국내 증권사 전체 리포트 중 '매도' 의견 비중과 비교해 리서치 관행 기사로 확장")
+        $sources.Add('해당 증권사 리서치센터'); $sources.Add('금융투자협회')
     }
     elseif ($category -eq 'finance_reports') {
         $historyContext = "연초·실적 시즌을 앞두고 증권사 금융 담당 애널리스트와 신평사들이 증권·은행·보험업권의 실적 추정치(순익·배당·PF 충당금)를 새로 조정하는 시기에 나온 핵심 리포트입니다."
@@ -553,9 +594,9 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
         $angles.Add("주가 급등락이 큰 종목이라면 회사 IR 측에 실적 변동이나 공시 예정 사항이 있는지 확인")
         $sources.Add('증권사 리서치센터'); $sources.Add('해당 기업 IR팀')
     }
-    elseif ($text -match '대출|주담대|금리|보험|카드|수수료|결제') {
-        $historyContext = "당국의 가계부채 총량 관리(DSR)와 소비자보호 기조 변화에 따라 은행·보험·카드사들이 연초 대출 문턱과 상품·수수료 구조를 일제히 손질하는 흐름에서 나온 이슈입니다."
-        $otherBanks = Get-UnmentionedPeers $text $allBanks
+    elseif ($title -match '대출|주담대|금리|보험|카드|수수료|결제') {
+        $historyContext = "당국의 가계부채 총량 관리(DSR)와 소비자보호 기조 변화에 따라 은행·보험·카드사들이 대출 문턱과 상품·수수료 구조를 일제히 손질하는 흐름에서 나온 이슈입니다."
+        $otherBanks = Get-UnmentionedPeers $title $allBanks
         $angles.Add("타사(${otherBanks}·주요 카드/보험사)도 같은 조건으로 조정하거나 상품을 개편할 계획이 있는지 확인")
         $angles.Add("실제 적용 시작일과 고객 문의·판매 추이가 어떤지 현장 반응 체크")
         $sources.Add('타 금융사 홍보팀'); $sources.Add('여신금융·생손보협회')
@@ -673,8 +714,9 @@ if (Test-Path $jsonPath) {
         $existing = Get-Content -Path $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach ($art in $existing.articles) {
             $isExcl = ($art.title -match $exclPattern)
+            $fixedPub = Parse-PubDate $art.pubDate
             $dt = [DateTimeOffset]::MinValue
-            if ([DateTimeOffset]::TryParse($art.pubDate, [ref]$dt)) {
+            if ([DateTimeOffset]::TryParse($fixedPub, [ref]$dt)) {
                 if ($isExcl -and $dt -lt $cutoffExcl) { continue }
                 if (-not $isExcl -and $dt -lt $cutoffGen) { continue }
             }
@@ -683,7 +725,7 @@ if (Test-Path $jsonPath) {
                 if ($uKey) {
                     $byKey[$uKey] = [ordered]@{
                         id = $art.id; title = $art.title; link = $art.link; media = $art.media
-                        section = $art.section; group = $art.group; pubDate = $art.pubDate
+                        section = $art.section; group = $art.group; pubDate = $fixedPub
                         collectedAt = $art.collectedAt; summary = $art.summary; leadSummary = $art.leadSummary
                         historyContext = $art.historyContext; image = ''; isExclusive = $false
                         isPersonnel = $false; isPressRelease = $false; issueTopic = '증권사 금감원 DART 공시'
@@ -703,10 +745,10 @@ if (Test-Path $jsonPath) {
                 media = $art.media
                 section = $art.section
                 group = $art.group
-                pubDate = $art.pubDate
+                pubDate = $fixedPub
                 collectedAt = $art.collectedAt
                 summary = $art.summary
-                image = if ($art.PSObject.Properties['image']) { [string]$art.image } else { '' }
+                image = if ($art.PSObject.Properties['image']) { Normalize-ImageUrl ([string]$art.image) $art.link } else { '' }
                 isExclusive = $isExcl
                 isPersonnel = $analysis.isPersonnel
                 isPressRelease = $analysis.isPressRelease
@@ -1114,6 +1156,20 @@ foreach ($art in $imgCandidates) {
     if ($og) {
         $art.image = $og
         $imgFetched++
+    }
+}
+
+# Remove generic/reused thumbnails that appear on 3+ different articles (e.g., default KOSPI banner)
+$imgFreq = @{}
+foreach ($art in $sortedArticles) {
+    if (-not [string]::IsNullOrWhiteSpace($art.image)) {
+        if (-not $imgFreq.ContainsKey($art.image)) { $imgFreq[$art.image] = 0 }
+        $imgFreq[$art.image]++
+    }
+}
+foreach ($art in $sortedArticles) {
+    if (-not [string]::IsNullOrWhiteSpace($art.image) -and $imgFreq[$art.image] -ge 3) {
+        $art.image = ''
     }
 }
 

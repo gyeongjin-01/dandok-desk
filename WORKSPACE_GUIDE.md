@@ -3,8 +3,8 @@
 ## 1. 주요 주소
 - **로컬 개발 주소 (미리보기창 / 테스트창)**: http://localhost:3000/
   - 내 PC에서만 열리는 작업용 화면 (파일 수정 시 자동 새로고침 + 5분마다 RSS 자동 수집)
-- **라이브 주소 (본 사이트 / 배포 주소)**: https://dandok-desk.vercel.app/
-  - 인터넷에 공개된 실제 서비스 주소 (모바일·타 PC에서도 접속 가능)
+- **라이브 주소 (본 사이트 / 배포 주소)**: https://jkjnews.vercel.app/
+  - 인터넷에 공개된 실제 서비스 주소 (모바일·타 PC에서도 접속 가능 · 기존 `https://dandok-desk.vercel.app/`도 함께 유지)
 - **GitHub 저장소**: https://github.com/gyeongjin-01/dandok-desk
 
 ## 2. 작업 폴더 및 주요 파일
