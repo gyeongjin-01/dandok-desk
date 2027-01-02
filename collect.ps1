@@ -22,6 +22,7 @@ function To-KstIso([DateTimeOffset]$dto) {
 
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $feedsPath = Join-Path $baseDir 'feeds.json'
+$globalTargetsPath = Join-Path $baseDir 'global-targets.json'
 $dataDir = Join-Path $baseDir 'data'
 $jsonPath = Join-Path $dataDir 'exclusives.json'
 $jsPath = Join-Path $dataDir 'exclusives.js'
@@ -736,18 +737,23 @@ if (Test-Path $jsonPath) {
                 if ($isExcl -and $dt -lt $cutoffExcl) { continue }
                 if (-not $isExcl -and $dt -lt $cutoffGen) { continue }
             }
-            if ($art.category -eq 'dart') {
+            if ($art.category -eq 'dart' -or $art.category -eq 'global_watch') {
                 $uKey = Normalize-Url $art.link
                 if ($uKey) {
-                    $byKey[$uKey] = [ordered]@{
+                    $preserved = [ordered]@{
                         id = $art.id; title = $art.title; link = $art.link; media = $art.media
                         section = $art.section; group = $art.group; pubDate = $fixedPub
                         collectedAt = $art.collectedAt; summary = $art.summary; leadSummary = $art.leadSummary
-                        historyContext = $art.historyContext; image = ''; isExclusive = $false
-                        isPersonnel = $false; isPressRelease = $false; issueTopic = '증권사 금감원 DART 공시'
-                        category = 'dart'; categoryLabel = '금감원 DART 공시'; subBadge = $art.subBadge
+                        historyContext = $art.historyContext; image = ''; isExclusive = [bool]$art.isExclusive
+                        isPersonnel = [bool]$art.isPersonnel; isPressRelease = $false
+                        issueTopic = if ($art.PSObject.Properties['issueTopic']) { [string]$art.issueTopic } else { '' }
+                        category = $art.category; categoryLabel = $art.categoryLabel; subBadge = $art.subBadge
                         score = $art.score; tags = @($art.tags); angles = @($art.angles); sources = @($art.sources)
                     }
+                    if ($art.PSObject.Properties['globalBrief'] -and $art.globalBrief) {
+                        $preserved['globalBrief'] = $art.globalBrief
+                    }
+                    $byKey[$uKey] = $preserved
                 }
                 continue
             }
@@ -1076,18 +1082,299 @@ foreach ($df in $dartFilings) {
     }
 }
 
-# Keep ALL exclusives + ALL DART filings + top freshest N per non-exclusive category
+# ============================================
+# Global News Monitoring Engine (Manual v1.0)
+# ============================================
+function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityNote, [string]$region, [string]$mediaName, [string]$targetGroup) {
+    $t = $title.ToLowerInvariant()
+
+    # Noise & pure market commentary / automated filing translation exclusions (Manual Sec 3 & 5)
+    $noiseRx = '(form\s*13f|\b13f\b|shares\s+acquired|shares\s+sold|raises\s+stake\s+in|trims\s+position|cuts\s+stake\s+in|holdings\s+in\s+|stock\s+position\s+in|q[1-4]\s+holdings|short\s+interest\s+in|insider\s+buying|technical\s+analysis|price\s+prediction|stock\s+forecast|dividend\s+yield\s+alert|etf\s+price\s+and\s+holdings|direct\s+plan\s*-|regular\s+plan\s*-|idcw\s+payout|compare\s+.+\s+vs\s+|reinvested\s+distribution|cash\s+distribution|monthly\s+distribution|quarterly\s+distribution|bond\s+offering\s+raised|elb\s+issuances\s+of|to\s+issue\s+krw|debt\s+securities|sets\s+.*kospi\s+band|kospi\s+target|equity\s+mutual\s+funds\s+lose|best\s+.*mutual\s+funds|top\s+\d+\s+.*funds|stock\s+price,\s+news,\s+quote|options\s+chain|seasonal\s+returns\s+chart|\([a-z0-9]+\.(ks|kq|ns|bo)\))'
+    if ($t -match $noiseRx) { return $null }
+    # Exclude automated Korean DART/KRX English mirror aggregators & Yahoo quote pages
+    if ($mediaName -match 'TipRanks|BigGo|Multibagg|StockAnalysis|Yahoo Finance|Alice Blue|Aju Press|GuruFocus|MarketBeat|Simply Wall') { return $null }
+
+    $eventType = ''
+    $score = 72
+    $yama = ''
+    $draftHeadline = ''
+    $draftLead = ''
+    $questions = @()
+
+    if ($t -match '(acquir|acquisition|buyout|takeover|merger|stake|buy\s+.*%|licen[cs]e|approval|regulatory\s+nod|thâu tóm|mua lại|akuisisi|saham)') {
+        $eventType = '인수·지분·라이선스'
+        $score = 94
+        $yama = "단순 해외 진출 선언이 아니라, 신규 법인 설립 대신 인수·지분·라이선스 확보로 현지 영업 기반(고객·유통망)을 단기간에 확보하려는 전략적 포석입니다. 기존 국내외 계열사와의 역할 분담 및 자본 부담을 짚어야 합니다."
+        $draftHeadline = "${korName}, ${region} 현지 인수·지분·라이선스 행보 포착…해외 영업 기반 확대 승부수"
+        $draftLead = "${korName} 계열이 ${region} 시장에서 인수·지분·라이선스 관련 새 움직임을 보인 사실이 현지 외신(${mediaName})을 통해 확인됐다. 국내 증권·운용업계의 해외 거점 확장 경쟁이 치열해지는 가운데 실질적인 수익 기여와 추가 출자 여부가 주목된다."
+        $questions = @(
+            "현지 인가·거래 종결 조건 및 완료 예정 시점은 언제인지",
+            "인수·지분 취득 이후 추가 출자(증자) 계획과 기존 해외법인과의 역할 차이는 무엇인지",
+            "국내 본사 연결 실적 및 재무 건전성(NCR 등)에 미치는 영향 범위는 어느 정도인지"
+        )
+    }
+    elseif ($t -match '(liquidat|wind\s+down|winding\s+down|shut\s+down|shutter|exit\s+|pull\s+out|divest|close\s+.*fund|closing\s+.*etf|giải thể|tutup|likuidasi)') {
+        $eventType = '청산·철수·축소'
+        $score = 93
+        $yama = "해외 거점 또는 상품 라인업의 청산·철수·축소 신호입니다. 적자나 규제를 원인으로 단정하지 말고, 그룹 내 해외 거점 재편인지 특정 사업 포기인지 배경과 기능 변화를 확인하는 야마가 핵심입니다."
+        $draftHeadline = "${korName}, ${region} 현지 사업·상품 정리 수순…해외 거점 효율화 본격화"
+        $draftLead = "${korName} 관련 ${region} 현지 법인·상품의 청산 또는 철수 움직임이 현지 보도(${mediaName})로 드러났다. 해외 확장 일변도에서 수익성 중심의 선택과 집중으로 전략이 선회하는 흐름인지 업계 이목이 쏠린다."
+        $questions = @(
+            "이번 청산·철수가 그룹 해외 거점 재편의 일환인지, 특정 사업·상품에 한정한 조정인지",
+            "기존 고객·투자자 자산 이관 및 청산 완료 시점은 언제인지",
+            "관련 손실 반영 여부 및 향후 해당 지역 사업 운영 계획은 어떻게 바뀌는지"
+        )
+    }
+    elseif ($t -match '(capital\s+increase|capital\s+injection|rights\s+issue|equity\s+infusion|funding|raise\s+\$|million|billion|tăng\s+vốn|tambah\s+modal|suntik\s+modal)') {
+        $eventType = '증자·출자·자본확충'
+        $score = 90
+        $yama = "해외법인 자본확충은 '적자 보전'인지 '현지 규제자본 충족'인지 '신규 영업(신용공여·IB) 확대'인지에 따라 기사 성격이 완전히 달라집니다. 증자만으로 부실이나 성장 성공을 단정하지 말고 목적을 특정하세요."
+        $draftHeadline = "${korName}, ${region} 해외법인 자본확충·자금조달…현지 영업 확대 vs 자본 방어"
+        $draftLead = "${korName} 측이 ${region} 현지 법인 자본확충 또는 자금조달에 나선 정황이 현지 매체(${mediaName})를 통해 확인됐다. 증자 목적과 납입 시점에 따라 향후 현지 사업 확장 속도가 판가름 날 전망이다."
+        $questions = @(
+            "이번 증자·자금조달의 주된 목적이 적자 보전, 규제자본 충족, 신규 영업 확대 중 어디에 해당하는지",
+            "납입 예정 시점과 국내 본사의 직접 출자 vs 현지 자체 조달 비중은 어떻게 되는지",
+            "자본확충 이후 현지에서 새로 늘어나거나 강화되는 영업 범위(신용융자·IB 등)는 무엇인지"
+        )
+    }
+    elseif ($t -match '(\bceo\b|chief\s+executive|appoint|named\s+as|steps?\s+down|resign|reappoint|chairman|president|managing\s+director|bổ\s+nhiệm|tổng\s+giám\s+đốc|direktur\s+utama)') {
+        $eventType = '인사·대표·임원'
+        $score = 88
+        $yama = "해외법인 대표·핵심 임원 선임·교체·연임은 해당 지역의 기존 실적·사고·전략 변화와 대조해야 의미가 살아납니다. 연임을 곧바로 책임 면제로 쓰지 말고, 향후 현지 경영 과제와 조직 변화를 연결하세요."
+        $draftHeadline = "${korName} ${region} 현지 수장·핵심 임원 인사…해외 사업 전략 변화 신호탄"
+        $draftLead = "${korName}의 ${region} 현지 조직에서 대표이사 또는 핵심 임원 인사 변동이 현지 보도(${mediaName})로 확인됐다. 신임·연임 경영진의 이력과 맞물려 현지 영업·내부통제 기조 변화가 주목된다."
+        $questions = @(
+            "선임·교체·연임된 인사의 핵심 이력과 이번 인사를 통해 부여받은 최우선 과제는 무엇인지",
+            "전임자 교체 배경(임기 만료 vs 실적·내부통제 이슈) 및 후속 조직개편 계획이 있는지",
+            "국내 본사 글로벌 전략 부문과의 보고·협업 체계에 변화가 생기는지"
+        )
+    }
+    elseif ($t -match '(fine|penalt|sanction|probe|investig|lawsuit|sued|hack|breach|outage|sebi|ojk|sec\s+charg|mas\s+|sfc\s+|order\s+against|phạt|sanksi|denda)') {
+        $eventType = '제재·소송·사고'
+        $score = 96
+        $yama = "해외 감독당국(SEC·SEBI·OJK·MAS·SFC 등) 제재·조사·사고는 국내 독자와 당국도 예민하게 보는 고중요도 이슈입니다. 단, 현지 법인 사건을 곧바로 국내 본사 책임·손실로 확대하지 말고 법인 구조와 실제 재무 영향부터 확인하세요."
+        $draftHeadline = "${korName} ${region} 현지 법인, 당국 제재·조사·사고 이슈 포착…본사 영향은"
+        $draftLead = "${korName} 관련 ${region} 현지 법인에서 감독당국 제재·조사 또는 소송·사고 이슈가 발생한 사실이 현지 보도(${mediaName})로 확인됐다. 현지 처분 수위와 국내 본사의 관리 책임·재무 영향 여부가 쟁점이다."
+        $questions = @(
+            "현지 감독당국 조치(과징금·시정명령 등)의 정확한 사유와 확정 여부, 이의제기 계획은 무엇인지",
+            "해당 사안이 현지 법인에 한정되는지, 국내 본사 실적·평판·내부통제 점검으로 이어지는지",
+            "고객 피해 여부 및 재발 방지를 위한 구체적인 시스템·프로세스 개선 시점은 언제인지"
+        )
+    }
+    elseif ($t -match '(partner|tie-up|tie\s+up|\bmou\b|fund\s+distribut|distribution\s+deal|distribution\s+partner|wealth\s+management|bancassurance|alliance|collaborat|platform|hợp\s+tác|kerja\s+sama)') {
+        $eventType = '유통·판매망·WM 제휴'
+        $score = 84
+        $yama = "직접 거점을 늘리는 대신 현지 은행·플랫폼·판매망을 활용하는 진출 방식인지가 핵심 야마입니다. 단순 MOU를 실제 판매계약·출시·실적으로 부풀리지 말고, 구체적인 대상 상품과 판매 개시 시점을 확인하세요."
+        $draftHeadline = "${korName}, ${region} 현지 유통망·WM 제휴 확대…직접 거점 넘어 판매채널 공략"
+        $draftLead = "${korName} 계열이 ${region} 현지 파트너와 펀드 유통·WM 제휴에 나선 사실이 현지 보도(${mediaName})를 통해 파악됐다. 국내 증권·운용사들이 현지 판매망 확보에 공을 들이는 가운데 실제 상품 판매 성과로 이어질지 주목된다."
+        $questions = @(
+            "이번 발표가 단순 업무협약(MOU) 단계인지, 본계약 체결 및 실제 상품 판매 개시 일정이 잡혔는지",
+            "제휴 채널을 통해 공급되는 구체적 대상 상품·고객층과 기존 현지 유통채널과의 차이는 무엇인지",
+            "제휴에 따른 수수료 배분 구조나 목표 판매·수탁고 규모가 설정돼 있는지"
+        )
+    }
+    elseif ($t -match '(\betf\b|launch|debut|list\s+|listing|\bnfo\b|\baum\b|surpass\s+\$|inflow|milestone|cross-list|fund\s+launch|ra\s+mắt|meluncurkan)') {
+        $eventType = '상품 출시·ETF 상장'
+        $score = 82
+        $yama = "단순 상품 출시 요약에 그치지 말고, 국내 운용사들의 글로벌 ETF·펀드 보수·테마 경쟁 및 국내 상장 상품과의 연계(교차상장·재간접 출시) 가능성으로 야마를 확장하세요."
+        $draftHeadline = "${korName}, ${region} 시장 신상품·ETF 행보…글로벌 운용 자산(AUM) 확대 가속"
+        $draftLead = "${korName} 계열이 ${region} 시장에서 신규 ETF·펀드 출시 또는 운용자산(AUM) 관련 성과를 낸 사실이 외신(${mediaName})을 통해 전해졌다. 국내 대형 운용사 간 해외 ETF 영토 확장 경쟁이 한층 가열되는 양상이다."
+        $questions = @(
+            "현지 출시 상품의 초기 설정액(시딩 규모)·총보수 수준 및 기존 경쟁 상품 대비 차별점은 무엇인지",
+            "해당 전략·테마 상품을 국내 ETF 시장에도 교차상장하거나 연계 출시할 계획이 있는지",
+            "최근 해당 지역 해외법인 전체 AUM 추이와 수익성 기여도는 어느 수준인지"
+        )
+    }
+    else {
+        # Pure macro/market outlook/research recommendation without concrete company event -> exclude!
+        if ($t -match '(outlook|forecast|market\s+wrap|market\s+update|top\s+picks|stock\s+picks|buy\s+rating|sell\s+rating|target\s+price|price\s+target|rekomendasi\s+saham|nhận\s+định|dự\s+báo|triển\s+vọng|xuất\s+khẩu|tăng\s+trưởng\s+đột\s+phá|inflation|gdp|fed\s+rate|interest\s+rate|ihsg|vn-index|sensex|nifty|kospi|kosdaq|band\s+at)') {
+            return $null
+        }
+        $eventType = '해외 사업·현지 동향'
+        $score = 76
+        $yama = "회사명 단독 검색에서 포착된 현지 보도입니다. 제목이 평범해 보여도 원문 본문에 신규 계약·조직 변화·규제 대응 등 예상치 못한 취재 단서가 숨어 있을 수 있으니 원문을 먼저 확인하세요."
+        $draftHeadline = "${korName} ${region} 현지 사업 동향 포착…국내 본사 글로벌 전략과의 연결점은"
+        $draftLead = "${korName} 관련 ${region} 현지 동향이 외신(${mediaName})에 보도됐다. 원문 본문의 세부 수치와 법인 관계를 확인해 국내 본사의 기존 해외 전략과 비교 점검할 필요가 있다."
+        $questions = @(
+            "외신에 보도된 현지 사안의 정확한 사실관계(시점·금액·참여 법인)가 맞는지",
+            "국내 본사의 기존 해외 사업 계획 대비 달라진 부분이나 후속 일정이 있는지"
+        )
+    }
+
+    return @{
+        eventType = $eventType
+        score = $score
+        yama = $yama
+        draftHeadline = $draftHeadline
+        draftLead = $draftLead
+        questions = $questions
+    }
+}
+
+function Collect-GlobalMonitoring($domesticArticles) {
+    $gList = [System.Collections.Generic.List[object]]::new()
+    if (-not (Test-Path $globalTargetsPath)) { return $gList }
+    $cfg = Get-Content -Path $globalTargetsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $cutoffGlobal = (Get-KstNow).AddDays(-21)
+    $seenGlobalTitles = [System.Collections.Generic.HashSet[string]]::new()
+
+    Write-Host "[체킹 뉴스데스크] 기사가능 외신 모니터링 수집 시작..." -ForegroundColor Cyan
+
+    foreach ($tg in $cfg.targets) {
+        foreach ($qObj in $tg.queries) {
+            $encodedQ = [System.Uri]::EscapeDataString($qObj.q)
+            $rssUrl = "https://news.google.com/rss/search?q=$encodedQ&hl=$($qObj.hl)&gl=$($qObj.gl)&ceid=$($qObj.ceid)"
+            try {
+                $res = Fetch-FeedBytes -url $rssUrl -timeoutSec 6
+                $xmlText = Decode-FeedText -bytes $res.bytes -contentType $res.contentType
+                $items = Extract-Items -xmlText $xmlText
+                $picked = 0
+                foreach ($it in $items) {
+                    $rawTitle = Clean-Text $it.title
+                    if ([string]::IsNullOrWhiteSpace($rawTitle)) { continue }
+
+                    # Extract source media name from Google News "Headline - Source"
+                    $mediaName = '외신'
+                    $cleanTitle = $rawTitle
+                    if ($rawTitle -match '^(.+?)\s+-\s+([^-]{2,45})$') {
+                        $cleanTitle = $Matches[1].Trim()
+                        $mediaName = $Matches[2].Trim()
+                    }
+
+                    # Exclude domestic English/Japanese editions (including Korean-named outlets) & noise aggregators (Manual Sec 3)
+                    $skip = $false
+                    if ($mediaName -match '[가-힣]') { $skip = $true }
+                    if (-not $skip) {
+                        foreach ($dm in $cfg.excludeDomesticMediaNames) {
+                            if ($mediaName.IndexOf($dm, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $skip = $true; break }
+                        }
+                    }
+                    if ($skip) { continue }
+                    $link = Clean-Text $it.link
+                    foreach ($dom in $cfg.excludeDomesticEnglishDomains) {
+                        if ($link.IndexOf($dom, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $skip = $true; break }
+                    }
+                    foreach ($nd in $cfg.excludeNoiseDomains) {
+                        if ($mediaName.IndexOf(($nd -replace '\..+$',''), [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $link.IndexOf($nd, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $skip = $true; break }
+                    }
+                    if ($skip) { continue }
+
+                    $pubIso = Parse-PubDate $it.pubDate
+                    $dt = [DateTimeOffset]::MinValue
+                    if ([DateTimeOffset]::TryParse($pubIso, [ref]$dt)) {
+                        if ($dt -lt $cutoffGlobal) { continue }
+                    }
+
+                    $tKey = Normalize-Title $cleanTitle
+                    if ([string]::IsNullOrWhiteSpace($tKey) -or -not $seenGlobalTitles.Add($tKey)) { continue }
+
+                    $ev = Classify-GlobalEvent -title $cleanTitle -korName $tg.korName -entityNote $tg.entityNote -region $qObj.region -mediaName $mediaName -targetGroup $tg.group
+                    if ($null -eq $ev) { continue }
+
+                    # Cross-check against collected domestic articles for potential [단독] scoop (Manual Sec 7)
+                    $matchedDom = @()
+                    $eventCheckKw = if ($ev.eventType -eq '인수·지분·라이선스') { '인수|지분|라이선스|인가|합병|승인' }
+                        elseif ($ev.eventType -eq '청산·철수·축소') { '청산|철수|축소|정리|매각' }
+                        elseif ($ev.eventType -eq '증자·출자·자본확충') { '증자|출자|자본확충|유상증자' }
+                        elseif ($ev.eventType -eq '인사·대표·임원') { '대표|인사|선임|연임|취임|교체' }
+                        elseif ($ev.eventType -eq '제재·소송·사고') { '제재|과징금|소송|해킹|조사|사고' }
+                        elseif ($ev.eventType -eq '유통·판매망·WM 제휴') { '제휴|MOU|협약|유통|판매망|WM' }
+                        elseif ($ev.eventType -eq '상품 출시·ETF 상장') { 'ETF|상장|출시|AUM|순자산|펀드' }
+                        else { '해외|글로벌|인도|베트남|인도네시아|미국|현지' }
+
+                    foreach ($da in $domesticArticles) {
+                        $daText = "$($da.title) $($da.summary)"
+                        $compHit = $false
+                        foreach ($ck in $tg.domesticCheckKeywords) {
+                            if ($daText.IndexOf($ck, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $compHit = $true; break }
+                        }
+                        if ($compHit -and ($daText -match $eventCheckKw)) {
+                            $matchedDom += $da
+                            if ($matchedDom.Count -ge 2) { break }
+                        }
+                    }
+
+                    $domStatus = if ($matchedDom.Count -eq 0) { 'unreported' } else { 'reported' }
+                    $domBadge = if ($domStatus -eq 'unreported') { '🔥 국내 미보도 · [단독] 검토' } else { "📌 국내 보도 $($matchedDom.Count)건 · 추가팩트 검토" }
+                    $finalScore = if ($domStatus -eq 'unreported') { [Math]::Min(100, $ev.score + 5) } else { $ev.score }
+
+                    $naverQ = [System.Uri]::EscapeDataString("$($tg.domesticCheckKeywords[0]) $($qObj.region -replace '·.+','') $($ev.eventType -replace '·.+','')")
+                    $naverCheckUrl = "https://search.naver.com/search.naver?where=news&sort=1&query=$naverQ"
+
+                    $uKey = Normalize-Url $link
+                    if ([string]::IsNullOrWhiteSpace($uKey)) { continue }
+                    $idHash = [BitConverter]::ToString(([System.Security.Cryptography.MD5]::Create()).ComputeHash([System.Text.Encoding]::UTF8.GetBytes("gw:$tKey"))).Replace('-','').Substring(0,12).ToLowerInvariant()
+
+                    $gObj = [ordered]@{
+                        id = $idHash
+                        title = "[$($tg.group) · $($qObj.region)] $cleanTitle"
+                        link = $link
+                        media = $mediaName
+                        section = $qObj.region
+                        group = '외신 모니터링'
+                        pubDate = $pubIso
+                        collectedAt = $nowIso
+                        summary = "$($ev.eventType) | $($tg.korName) 관련 ${mediaName} 보도 — $domBadge"
+                        leadSummary = $ev.draftLead
+                        historyContext = $ev.yama
+                        image = ''
+                        isExclusive = ($domStatus -eq 'unreported' -and $ev.score -ge 88)
+                        isPersonnel = ($ev.eventType -eq '인사·대표·임원')
+                        isPressRelease = $false
+                        issueTopic = "$($tg.group) 해외·글로벌"
+                        category = 'global_watch'
+                        categoryLabel = '외신 모니터링'
+                        subBadge = $ev.eventType
+                        score = $finalScore
+                        tags = @($tg.group, $qObj.region, $ev.eventType, $mediaName)
+                        angles = $ev.questions
+                        sources = @("$($tg.korName) 홍보·글로벌전략팀", "${mediaName} 원문", "$($qObj.region) 현지 감독당국 공시")
+                        globalBrief = [ordered]@{
+                            targetGroup = $tg.group
+                            korCompany = $tg.korName
+                            entityNote = $tg.entityNote
+                            region = $qObj.region
+                            eventType = $ev.eventType
+                            origTitle = $cleanTitle
+                            domesticStatus = $domStatus
+                            domesticBadge = $domBadge
+                            matchedDomesticTitles = @($matchedDom | ForEach-Object { "[$($_.media)] $($_.title)" })
+                            naverCheckUrl = $naverCheckUrl
+                            draftHeadline = $ev.draftHeadline
+                            draftLead = $ev.draftLead
+                            yama = $ev.yama
+                            questions = $ev.questions
+                        }
+                    }
+                    $gList.Add($gObj)
+                    $picked++
+                    if ($picked -ge 5) { break }
+                }
+            } catch {}
+        }
+    }
+    return $gList
+}
+
+$domesticOnlyForCheck = @($byKey.Values | Where-Object { $_.category -notin @('dart', 'global_watch', 'press_release', 'exclusive_other') })
+$globalItems = Collect-GlobalMonitoring -domesticArticles $domesticOnlyForCheck
+foreach ($gi in $globalItems) {
+    $uKey = Normalize-Url $gi.link
+    if ($uKey) { $byKey[$uKey] = $gi }
+}
+
+# Keep ALL exclusives + ALL DART filings + ALL Global Watch + top freshest N per non-exclusive category
 $allVals = @($byKey.Values | Where-Object { $_.group -ne '신용평가사' })
 $finalList = [System.Collections.Generic.List[object]]::new()
 $seenIds = [System.Collections.Generic.HashSet[string]]::new()
 
-# 1. All exclusives
-foreach ($a in ($allVals | Where-Object { $_.isExclusive } | Sort-Object -Property @{Expression={ $_.pubDate }; Descending=$true})) {
+# 1. All domestic exclusives
+foreach ($a in ($allVals | Where-Object { $_.isExclusive -and $_.category -ne 'global_watch' } | Sort-Object -Property @{Expression={ $_.pubDate }; Descending=$true})) {
     if ($seenIds.Add($a.id)) { $finalList.Add($a) }
 }
-# 2. Freshest N per category
-foreach ($cat in @('securities', 'bank_finance', 'dart', 'finance_reports', 'policy_politics', 'market_recap', 'press_release')) {
-    $catItems = $allVals | Where-Object { -not $_.isExclusive -and $_.category -eq $cat } | Sort-Object -Property @{Expression={ $_.pubDate }; Descending=$true} | Select-Object -First $MaxGeneralPerCat
+# 2. Freshest N per category (including global_watch)
+foreach ($cat in @('securities', 'global_watch', 'bank_finance', 'dart', 'finance_reports', 'policy_politics', 'market_recap', 'press_release')) {
+    $catItems = $allVals | Where-Object { ($cat -eq 'global_watch' -or -not $_.isExclusive) -and $_.category -eq $cat } | Sort-Object -Property @{Expression={ $_.pubDate }; Descending=$true} | Select-Object -First $MaxGeneralPerCat
     foreach ($a in $catItems) {
         if ($seenIds.Add($a.id)) { $finalList.Add($a) }
     }
@@ -1114,7 +1401,7 @@ $topicAltAngles = @{
 }
 
 $morningBriefing = [System.Collections.Generic.List[object]]::new()
-$briefCandidates = @($sortedArticles | Where-Object { $_.category -notin @('press_release', 'exclusive_other', 'market_recap') -and $_.title -notmatch '\[오늘의\s*증시일정\]|\[증시일정\]|\[주요\s*일정\]' })
+$briefCandidates = @($sortedArticles | Where-Object { $_.category -notin @('press_release', 'exclusive_other', 'market_recap', 'global_watch') -and $_.title -notmatch '\[오늘의\s*증시일정\]|\[증시일정\]|\[주요\s*일정\]' })
 $topicGroups = $briefCandidates | Where-Object { $_.issueTopic -and $_.issueTopic.Trim().Length -gt 0 -and $_.issueTopic -ne '증권사 금감원 DART 공시' } | Group-Object -Property issueTopic | Where-Object { $_.Name -and $_.Name.Trim().Length -gt 0 } | Sort-Object -Property @{Expression={ $_.Count }; Descending=$true}, @{Expression={ ($_.Group | Measure-Object -Property score -Maximum).Maximum }; Descending=$true}
 
 $usedBriefIds = [System.Collections.Generic.HashSet[string]]::new()
@@ -1165,10 +1452,10 @@ foreach ($sa in $standaloneLeads) {
     $briefIdx++
 }
 
-# Fetch og:image for newest missing-image articles (skip DART & press release)
+# Fetch og:image for newest missing-image articles (skip DART, press release & Google News global redirect links)
 $imgFetched = 0
 $imgCandidates = @(
-    $sortedArticles | Where-Object { [string]::IsNullOrWhiteSpace($_.image) -and $_.category -notin @('dart', 'press_release') } | Sort-Object -Property @{Expression={ if ($_.category -eq 'securities' -or $_.isPersonnel) { 0 } elseif ($_.isExclusive) { 1 } elseif ($_.category -eq 'finance_reports') { 2 } elseif ($_.category -eq 'policy_politics') { 3 } else { 4 } }; Ascending=$true}, @{Expression={ $_.pubDate }; Descending=$true}
+    $sortedArticles | Where-Object { [string]::IsNullOrWhiteSpace($_.image) -and $_.category -notin @('dart', 'press_release', 'global_watch') } | Sort-Object -Property @{Expression={ if ($_.category -eq 'securities' -or $_.isPersonnel) { 0 } elseif ($_.isExclusive) { 1 } elseif ($_.category -eq 'finance_reports') { 2 } elseif ($_.category -eq 'policy_politics') { 3 } else { 4 } }; Ascending=$true}, @{Expression={ $_.pubDate }; Descending=$true}
 )
 foreach ($art in $imgCandidates) {
     if ($imgFetched -ge $MaxOgFetchPerRun) { break }
@@ -1193,9 +1480,11 @@ foreach ($art in $sortedArticles) {
     }
 }
 
-$cntExcl = @($sortedArticles | Where-Object { $_.isExclusive }).Count
+$cntExcl = @($sortedArticles | Where-Object { $_.isExclusive -and $_.category -ne 'global_watch' }).Count
 $cntPers = @($sortedArticles | Where-Object { $_.isPersonnel }).Count
 $cntSec = @($sortedArticles | Where-Object { $_.category -eq 'securities' }).Count
+$cntGlobal = @($sortedArticles | Where-Object { $_.category -eq 'global_watch' }).Count
+$cntGlobalUnrep = @($sortedArticles | Where-Object { $_.category -eq 'global_watch' -and $_.globalBrief -and $_.globalBrief.domesticStatus -eq 'unreported' }).Count
 $cntBank = @($sortedArticles | Where-Object { $_.category -eq 'bank_finance' }).Count
 $cntDart = @($sortedArticles | Where-Object { $_.category -eq 'dart' }).Count
 $cntFinRep = @($sortedArticles | Where-Object { $_.category -eq 'finance_reports' }).Count
@@ -1216,6 +1505,8 @@ $payload = [ordered]@{
         exclusives = $cntExcl
         personnel = $cntPers
         securities = $cntSec
+        globalWatch = $cntGlobal
+        globalUnreported = $cntGlobalUnrep
         bankFinance = $cntBank
         dart = $cntDart
         financeReports = $cntFinRep
@@ -1228,10 +1519,10 @@ $payload = [ordered]@{
     articles = $sortedArticles
 }
 
-$jsonText = $payload | ConvertTo-Json -Depth 6
+$jsonText = $payload | ConvertTo-Json -Depth 7
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($jsonPath, $jsonText, $utf8NoBom)
 [System.IO.File]::WriteAllText($jsPath, "window.__DANDOK_DATA__ = " + $jsonText + ";`n", $utf8NoBom)
 
 Write-Host "[체킹 뉴스데스크] 피드 $okFeeds/$($feeds.Count) | 스캔 ${totalFetchedItems}건 | 총 $($sortedArticles.Count)건 (이미지 +${imgFetched}건)" -ForegroundColor Green
-Write-Host "  증권·운용: ${cntSec} | 단독: ${cntExcl} | 은행·금융지주: ${cntBank} | DART공시: ${cntDart} | 금융리포트: ${cntFinRep} | 당국·정치권: ${cntPol} | 시황: ${cntMkt} | 보도자료: ${cntPR} | 브리핑: $($morningBriefing.Count)꼭지" -ForegroundColor Yellow
+Write-Host "  증권·운용: ${cntSec} | 외신모니터링: ${cntGlobal} (국내미보도 ${cntGlobalUnrep}) | 단독: ${cntExcl} | 은행·금융지주: ${cntBank} | DART공시: ${cntDart} | 금융리포트: ${cntFinRep} | 당국·정치권: ${cntPol} | 시황: ${cntMkt} | 보도자료: ${cntPR}" -ForegroundColor Yellow
