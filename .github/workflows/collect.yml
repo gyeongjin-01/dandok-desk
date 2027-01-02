@@ -1,0 +1,38 @@
+name: Checking Newsdesk Auto Collect
+
+on:
+  schedule:
+    # 매 20분마다 자동 수집 (KST 기준 하루 72회, 오전 8:30 발제 전후 포함)
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: checking-newsdesk-collect
+  cancel-in-progress: true
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run RSS + DART collector
+        shell: pwsh
+        run: |
+          ./collect.ps1 -TimeoutSec 6 -MaxOgFetchPerRun 25
+
+      - name: Commit & push updated data
+        run: |
+          git config user.name "checking-newsdesk-bot"
+          git config user.email "bot@checking-newsdesk.local"
+          if [[ -n "$(git status --porcelain data/)" ]]; then
+            git add data/exclusives.json data/exclusives.js
+            git commit -m "chore: auto update news & DART disclosures"
+            git push
+          else
+            echo "No data changes."
+          fi
