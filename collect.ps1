@@ -1104,16 +1104,12 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
     $eventType = ''
     $score = 72
     $yama = ''
-    $draftHeadline = ''
-    $draftLead = ''
     $questions = @()
 
     if ($t -match '(acquir|acquisition|buyout|takeover|merger|stake|buy\s+.*%|licen[cs]e|approval|regulatory\s+nod|thâu tóm|mua lại|akuisisi|saham)') {
         $eventType = '인수·지분·라이선스'
         $score = 94
         $yama = "단순 해외 진출 선언이 아니라, 신규 법인 설립 대신 인수·지분·라이선스 확보로 현지 영업 기반(고객·유통망)을 단기간에 확보하려는 전략적 포석입니다. 기존 국내외 계열사와의 역할 분담 및 자본 부담을 짚어야 합니다."
-        $draftHeadline = "${korName}, ${region} 현지 인수·지분·라이선스 행보 포착…해외 영업 기반 확대 승부수"
-        $draftLead = "${korName} 계열이 ${region} 시장에서 인수·지분·라이선스 관련 새 움직임을 보인 사실이 현지 외신(${mediaName})을 통해 확인됐다. 국내 증권·운용업계의 해외 거점 확장 경쟁이 치열해지는 가운데 실질적인 수익 기여와 추가 출자 여부가 주목된다."
         $questions = @(
             "현지 인가·거래 종결 조건 및 완료 예정 시점은 언제인지",
             "인수·지분 취득 이후 추가 출자(증자) 계획과 기존 해외법인과의 역할 차이는 무엇인지",
@@ -1124,8 +1120,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         $eventType = '청산·철수·축소'
         $score = 93
         $yama = "해외 거점 또는 상품 라인업의 청산·철수·축소 신호입니다. 적자나 규제를 원인으로 단정하지 말고, 그룹 내 해외 거점 재편인지 특정 사업 포기인지 배경과 기능 변화를 확인하는 야마가 핵심입니다."
-        $draftHeadline = "${korName}, ${region} 현지 사업·상품 정리 수순…해외 거점 효율화 본격화"
-        $draftLead = "${korName} 관련 ${region} 현지 법인·상품의 청산 또는 철수 움직임이 현지 보도(${mediaName})로 드러났다. 해외 확장 일변도에서 수익성 중심의 선택과 집중으로 전략이 선회하는 흐름인지 업계 이목이 쏠린다."
         $questions = @(
             "이번 청산·철수가 그룹 해외 거점 재편의 일환인지, 특정 사업·상품에 한정한 조정인지",
             "기존 고객·투자자 자산 이관 및 청산 완료 시점은 언제인지",
@@ -1136,8 +1130,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         $eventType = '증자·출자·자본확충'
         $score = 90
         $yama = "해외법인 자본확충은 '적자 보전'인지 '현지 규제자본 충족'인지 '신규 영업(신용공여·IB) 확대'인지에 따라 기사 성격이 완전히 달라집니다. 증자만으로 부실이나 성장 성공을 단정하지 말고 목적을 특정하세요."
-        $draftHeadline = "${korName}, ${region} 해외법인 자본확충·자금조달…현지 영업 확대 vs 자본 방어"
-        $draftLead = "${korName} 측이 ${region} 현지 법인 자본확충 또는 자금조달에 나선 정황이 현지 매체(${mediaName})를 통해 확인됐다. 증자 목적과 납입 시점에 따라 향후 현지 사업 확장 속도가 판가름 날 전망이다."
         $questions = @(
             "이번 증자·자금조달의 주된 목적이 적자 보전, 규제자본 충족, 신규 영업 확대 중 어디에 해당하는지",
             "납입 예정 시점과 국내 본사의 직접 출자 vs 현지 자체 조달 비중은 어떻게 되는지",
@@ -1148,8 +1140,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         $eventType = '인사·대표·임원'
         $score = 88
         $yama = "해외법인 대표·핵심 임원 선임·교체·연임은 해당 지역의 기존 실적·사고·전략 변화와 대조해야 의미가 살아납니다. 연임을 곧바로 책임 면제로 쓰지 말고, 향후 현지 경영 과제와 조직 변화를 연결하세요."
-        $draftHeadline = "${korName} ${region} 현지 수장·핵심 임원 인사…해외 사업 전략 변화 신호탄"
-        $draftLead = "${korName}의 ${region} 현지 조직에서 대표이사 또는 핵심 임원 인사 변동이 현지 보도(${mediaName})로 확인됐다. 신임·연임 경영진의 이력과 맞물려 현지 영업·내부통제 기조 변화가 주목된다."
         $questions = @(
             "선임·교체·연임된 인사의 핵심 이력과 이번 인사를 통해 부여받은 최우선 과제는 무엇인지",
             "전임자 교체 배경(임기 만료 vs 실적·내부통제 이슈) 및 후속 조직개편 계획이 있는지",
@@ -1160,8 +1150,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         $eventType = '제재·소송·사고'
         $score = 96
         $yama = "해외 감독당국(SEC·SEBI·OJK·MAS·SFC 등) 제재·조사·사고는 국내 독자와 당국도 예민하게 보는 고중요도 이슈입니다. 단, 현지 법인 사건을 곧바로 국내 본사 책임·손실로 확대하지 말고 법인 구조와 실제 재무 영향부터 확인하세요."
-        $draftHeadline = "${korName} ${region} 현지 법인, 당국 제재·조사·사고 이슈 포착…본사 영향은"
-        $draftLead = "${korName} 관련 ${region} 현지 법인에서 감독당국 제재·조사 또는 소송·사고 이슈가 발생한 사실이 현지 보도(${mediaName})로 확인됐다. 현지 처분 수위와 국내 본사의 관리 책임·재무 영향 여부가 쟁점이다."
         $questions = @(
             "현지 감독당국 조치(과징금·시정명령 등)의 정확한 사유와 확정 여부, 이의제기 계획은 무엇인지",
             "해당 사안이 현지 법인에 한정되는지, 국내 본사 실적·평판·내부통제 점검으로 이어지는지",
@@ -1172,8 +1160,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         $eventType = '유통·판매망·WM 제휴'
         $score = 84
         $yama = "직접 거점을 늘리는 대신 현지 은행·플랫폼·판매망을 활용하는 진출 방식인지가 핵심 야마입니다. 단순 MOU를 실제 판매계약·출시·실적으로 부풀리지 말고, 구체적인 대상 상품과 판매 개시 시점을 확인하세요."
-        $draftHeadline = "${korName}, ${region} 현지 유통망·WM 제휴 확대…직접 거점 넘어 판매채널 공략"
-        $draftLead = "${korName} 계열이 ${region} 현지 파트너와 펀드 유통·WM 제휴에 나선 사실이 현지 보도(${mediaName})를 통해 파악됐다. 국내 증권·운용사들이 현지 판매망 확보에 공을 들이는 가운데 실제 상품 판매 성과로 이어질지 주목된다."
         $questions = @(
             "이번 발표가 단순 업무협약(MOU) 단계인지, 본계약 체결 및 실제 상품 판매 개시 일정이 잡혔는지",
             "제휴 채널을 통해 공급되는 구체적 대상 상품·고객층과 기존 현지 유통채널과의 차이는 무엇인지",
@@ -1184,8 +1170,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         $eventType = '상품 출시·ETF 상장'
         $score = 82
         $yama = "단순 상품 출시 요약에 그치지 말고, 국내 운용사들의 글로벌 ETF·펀드 보수·테마 경쟁 및 국내 상장 상품과의 연계(교차상장·재간접 출시) 가능성으로 야마를 확장하세요."
-        $draftHeadline = "${korName}, ${region} 시장 신상품·ETF 행보…글로벌 운용 자산(AUM) 확대 가속"
-        $draftLead = "${korName} 계열이 ${region} 시장에서 신규 ETF·펀드 출시 또는 운용자산(AUM) 관련 성과를 낸 사실이 외신(${mediaName})을 통해 전해졌다. 국내 대형 운용사 간 해외 ETF 영토 확장 경쟁이 한층 가열되는 양상이다."
         $questions = @(
             "현지 출시 상품의 초기 설정액(시딩 규모)·총보수 수준 및 기존 경쟁 상품 대비 차별점은 무엇인지",
             "해당 전략·테마 상품을 국내 ETF 시장에도 교차상장하거나 연계 출시할 계획이 있는지",
@@ -1200,8 +1184,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         $eventType = '해외 사업·현지 동향'
         $score = 76
         $yama = "회사명 단독 검색에서 포착된 현지 보도입니다. 제목이 평범해 보여도 원문 본문에 신규 계약·조직 변화·규제 대응 등 예상치 못한 취재 단서가 숨어 있을 수 있으니 원문을 먼저 확인하세요."
-        $draftHeadline = "${korName} ${region} 현지 사업 동향 포착…국내 본사 글로벌 전략과의 연결점은"
-        $draftLead = "${korName} 관련 ${region} 현지 동향이 외신(${mediaName})에 보도됐다. 원문 본문의 세부 수치와 법인 관계를 확인해 국내 본사의 기존 해외 전략과 비교 점검할 필요가 있다."
         $questions = @(
             "외신에 보도된 현지 사안의 정확한 사실관계(시점·금액·참여 법인)가 맞는지",
             "국내 본사의 기존 해외 사업 계획 대비 달라진 부분이나 후속 일정이 있는지"
@@ -1212,8 +1194,6 @@ function Classify-GlobalEvent([string]$title, [string]$korName, [string]$entityN
         eventType = $eventType
         score = $score
         yama = $yama
-        draftHeadline = $draftHeadline
-        draftLead = $draftLead
         questions = $questions
     }
 }
@@ -1312,6 +1292,10 @@ function Collect-GlobalMonitoring($domesticArticles) {
                     if ([string]::IsNullOrWhiteSpace($uKey)) { continue }
                     $idHash = [BitConverter]::ToString(([System.Security.Cryptography.MD5]::Create()).ComputeHash([System.Text.Encoding]::UTF8.GetBytes("gw:$tKey"))).Replace('-','').Substring(0,12).ToLowerInvariant()
 
+                    $sourceExcerpt = Clean-Text $it.description
+                    $feedTitle = Clean-Text $it.title
+                    if ($sourceExcerpt -eq $feedTitle -or $sourceExcerpt -eq $cleanTitle -or $sourceExcerpt -eq "$cleanTitle $mediaName") { $sourceExcerpt = '' }
+                    if ($sourceExcerpt.Length -gt 420) { $sourceExcerpt = $sourceExcerpt.Substring(0, 420).TrimEnd() + '…' }
                     $gObj = [ordered]@{
                         id = $idHash
                         title = "[$($tg.group) · $($qObj.region)] $cleanTitle"
@@ -1322,7 +1306,7 @@ function Collect-GlobalMonitoring($domesticArticles) {
                         pubDate = $pubIso
                         collectedAt = $nowIso
                         summary = "$($ev.eventType) | $($tg.korName) 관련 ${mediaName} 보도 — $domBadge"
-                        leadSummary = $ev.draftLead
+                        leadSummary = $sourceExcerpt
                         historyContext = $ev.yama
                         image = ''
                         isExclusive = ($domStatus -eq 'unreported' -and $ev.score -ge 88)
@@ -1343,12 +1327,11 @@ function Collect-GlobalMonitoring($domesticArticles) {
                             region = $qObj.region
                             eventType = $ev.eventType
                             origTitle = $cleanTitle
+                            sourceExcerpt = $sourceExcerpt
                             domesticStatus = $domStatus
                             domesticBadge = $domBadge
                             matchedDomesticTitles = @($matchedDom | ForEach-Object { "[$($_.media)] $($_.title)" })
                             naverCheckUrl = $naverCheckUrl
-                            draftHeadline = $ev.draftHeadline
-                            draftLead = $ev.draftLead
                             yama = $ev.yama
                             questions = $ev.questions
                         }

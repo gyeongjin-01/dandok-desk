@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#1f6f50" />
+<meta name="theme-color" content="#243b63" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="장경협 뉴스데스크" />
@@ -15,9 +15,9 @@
     --brown-deep: #2c1e16;
     --brown-mid: #4a3326;
     --brown-soft: #f2ebe3;
-    --green-main: #1f6f50;
-    --green-hover: #16553c;
-    --green-soft: #e8f4ee;
+    --navy-main: #243b63;
+    --navy-hover: #182a49;
+    --navy-soft: #e8eef8;
     --red-excl: #c92a2a;
     --red-soft: #fdf0f0;
     --pers-fg: #7c2d12;
@@ -38,9 +38,9 @@
     --brown-deep: #f4ece3;
     --brown-mid: #d7c7b7;
     --brown-soft: #2e241d;
-    --green-main: #43b581;
-    --green-hover: #58c996;
-    --green-soft: #173025;
+    --navy-main: #9bb9eb;
+    --navy-hover: #b3ccf5;
+    --navy-soft: #1c2b47;
     --red-excl: #f87171;
     --red-soft: #3b1919;
     --pers-fg: #fdba74;
@@ -93,7 +93,7 @@
     flex: 1;
   }
   .ticker-badge {
-    background: var(--green-main);
+    background: var(--navy-main);
     color: #fff;
     font-size: 10.5px;
     font-weight: 800;
@@ -102,7 +102,7 @@
     flex-shrink: 0;
     letter-spacing: 0.02em;
   }
-  [data-theme="dark"] .ticker-badge { color: #0e1a14; }
+  [data-theme="dark"] .ticker-badge { color: #101a2c; }
   .ticker-link {
     color: var(--ink);
     text-decoration: none;
@@ -111,7 +111,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .ticker-link:hover { color: var(--green-main); text-decoration: underline; }
+  .ticker-link:hover { color: var(--navy-main); text-decoration: underline; }
   .util-right {
     display: flex;
     align-items: center;
@@ -123,8 +123,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: var(--green-soft);
-    color: var(--green-main);
+    background: var(--navy-soft);
+    color: var(--navy-main);
     font-weight: 700;
     font-size: 11px;
     padding: 2px 8px;
@@ -134,7 +134,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--green-main);
+    background: var(--navy-main);
   }
   .util-btn {
     background: none;
@@ -145,7 +145,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .util-btn:hover { color: var(--green-main); }
+  .util-btn:hover { color: var(--navy-main); }
   .theme-toggle {
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -159,7 +159,7 @@
     align-items: center;
     gap: 4px;
   }
-  .theme-toggle:hover { border-color: var(--green-main); color: var(--green-main); }
+  .theme-toggle:hover { border-color: var(--navy-main); color: var(--navy-main); }
 
   /* 2. Centered Editorial Masthead */
   .header-main {
@@ -195,12 +195,12 @@
     width: 11px;
     height: 11px;
     border-radius: 3px;
-    background: var(--green-main);
+    background: var(--navy-main);
     display: inline-block;
     transform: rotate(45deg);
   }
   .logo-accent {
-    color: var(--green-main);
+    color: var(--navy-main);
   }
   .logo-sub {
     font-size: 12.5px;
@@ -234,7 +234,7 @@
     background: var(--bg);
     color: var(--ink);
   }
-  .search-input:focus { outline: none; border-color: var(--green-main); background: var(--surface); }
+  .search-input:focus { outline: none; border-color: var(--navy-main); background: var(--surface); }
   .select-clean {
     padding: 6px 10px;
     border: 1px solid var(--border-strong);
@@ -273,10 +273,10 @@
     white-space: nowrap;
     transition: color 0.15s, border-color 0.15s;
   }
-  .nav-tab:hover { color: var(--green-main); }
+  .nav-tab:hover { color: var(--navy-main); }
   .nav-tab.active {
-    color: var(--green-main);
-    border-bottom-color: var(--green-main);
+    color: var(--navy-main);
+    border-bottom-color: var(--navy-main);
   }
   .tab-cnt {
     font-size: 11px;
@@ -288,8 +288,8 @@
     color: var(--ink-2);
   }
   .nav-tab.active .tab-cnt {
-    background: var(--green-soft);
-    color: var(--green-main);
+    background: var(--navy-soft);
+    color: var(--navy-main);
   }
   .sort-pills {
     display: flex;
@@ -347,7 +347,7 @@
     color: var(--ink);
   }
   .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
-  .dot-ok { background: var(--green-main); }
+  .dot-ok { background: var(--navy-main); }
   .dot-fail { background: var(--red-excl); }
 
   /* Section Headers */
@@ -361,7 +361,7 @@
     gap: 10px;
   }
   .sec-head:first-child { margin-top: 2px; }
-  .sec-head.t1 { border-bottom-color: var(--green-main); }
+  .sec-head.t1 { border-bottom-color: var(--navy-main); }
   .sec-title {
     margin: 0;
     font-size: 18px;
@@ -369,7 +369,7 @@
     letter-spacing: -0.02em;
     color: var(--brown-deep);
   }
-  .sec-head.t1 .sec-title { color: var(--green-main); }
+  .sec-head.t1 .sec-title { color: var(--navy-main); }
   .sec-more-btn {
     background: none;
     border: 1px solid var(--border-strong);
@@ -377,10 +377,10 @@
     padding: 4px 10px;
     font-size: 12px;
     font-weight: 700;
-    color: var(--green-main);
+    color: var(--navy-main);
     cursor: pointer;
   }
-  .sec-more-btn:hover { background: var(--green-soft); }
+  .sec-more-btn:hover { background: var(--navy-soft); }
 
   /* Quick External Bars */
   .report-links-bar {
@@ -399,14 +399,14 @@
   .report-ext-link {
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    color: var(--green-main);
+    color: var(--navy-main);
     text-decoration: none;
     padding: 4px 10px;
     border-radius: 999px;
     font-weight: 700;
     font-size: 12px;
   }
-  .report-ext-link:hover { background: var(--green-soft); border-color: var(--green-main); }
+  .report-ext-link:hover { background: var(--navy-soft); border-color: var(--navy-main); }
 
   /* Hero Front Page Grid */
   .hero-grid {
@@ -420,7 +420,7 @@
   .hero-main {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-top: 3px solid var(--green-main);
+    border-top: 3px solid var(--navy-main);
     border-radius: var(--radius);
     padding: 20px 22px;
     display: flex;
@@ -430,7 +430,7 @@
     transition: box-shadow 0.18s, transform 0.18s, border-color 0.18s;
   }
   .hero-main:hover {
-    border-color: var(--green-main);
+    border-color: var(--navy-main);
     box-shadow: var(--shadow);
     transform: translateY(-2px);
   }
@@ -442,7 +442,7 @@
     letter-spacing: -0.025em;
     color: var(--ink);
   }
-  .hero-main:hover .hero-headline { color: var(--green-main); }
+  .hero-main:hover .hero-headline { color: var(--navy-main); }
   .hero-summary {
     margin: 0 0 12px;
     font-size: 13.5px;
@@ -584,7 +584,7 @@
     letter-spacing: -0.02em;
     color: var(--ink);
   }
-  .naver-row:hover .naver-title { color: var(--green-main); text-decoration: underline; }
+  .naver-row:hover .naver-title { color: var(--navy-main); text-decoration: underline; }
   .naver-desc {
     margin: 0 0 9px;
     font-size: 13.5px;
@@ -620,8 +620,8 @@
     font-size: 11.5px;
   }
   mark.hl {
-    background: var(--green-soft);
-    color: var(--green-main);
+    background: var(--navy-soft);
+    color: var(--navy-main);
     font-weight: 800;
     padding: 0 2px;
     border-radius: 3px;
@@ -645,10 +645,10 @@
     white-space: nowrap;
   }
   .layout-pill.active {
-    background: var(--green-main);
+    background: var(--navy-main);
     color: #fff;
   }
-  [data-theme="dark"] .layout-pill.active { color: #0e1a14; }
+  [data-theme="dark"] .layout-pill.active { color: #101a2c; }
   [data-view="mobile"] .naver-row { padding: 13px 14px; }
   [data-view="mobile"] .naver-body { gap: 12px; }
   [data-view="mobile"] .naver-title { font-size: 15px; }
@@ -675,11 +675,11 @@
     transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
   }
   .news-card:hover {
-    border-color: var(--green-main);
+    border-color: var(--navy-main);
     box-shadow: var(--shadow);
     transform: translateY(-2px);
   }
-  .news-card.tier-1 { border-top: 3px solid var(--green-main); }
+  .news-card.tier-1 { border-top: 3px solid var(--navy-main); }
   .news-card.tier-2 { border-top: 3px solid var(--brown-mid); }
   .news-card.tier-3 { border-top: 3px solid var(--border-strong); }
 
@@ -714,7 +714,7 @@
     padding: 1px 6px;
     border-radius: 4px;
   }
-  .tp-securities { background: var(--green-soft); color: var(--green-main); }
+  .tp-securities { background: var(--navy-soft); color: var(--navy-main); }
   .tp-bank_finance { background: var(--brown-soft); color: var(--brown-mid); }
   .tp-dart { background: #e0f2fe; color: #0369a1; }
   [data-theme="dark"] .tp-dart { background: #142a38; color: #7dd3fc; }
@@ -759,13 +759,13 @@
     cursor: pointer;
   }
   .gf-chip.active {
-    background: var(--green-main);
-    border-color: var(--green-main);
+    background: var(--navy-main);
+    border-color: var(--navy-main);
     color: #fff;
   }
-  [data-theme="dark"] .gf-chip.active { color: #0e1a14; }
+  [data-theme="dark"] .gf-chip.active { color: #101a2c; }
   .d-pitch-card {
-    border: 1.5px solid var(--green-main);
+    border: 1.5px solid var(--navy-main);
     background: var(--surface);
     border-radius: 9px;
     padding: 14px 15px;
@@ -775,7 +775,7 @@
     margin: 0 0 8px;
     font-size: 13.5px;
     font-weight: 900;
-    color: var(--green-main);
+    color: var(--navy-main);
   }
   .d-pitch-headline {
     font-size: 15px;
@@ -801,7 +801,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: #03c75a;
+    background: #243b63;
     color: #fff;
     text-decoration: none;
     padding: 6px 12px;
@@ -838,7 +838,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .news-card:hover .card-title { color: var(--green-main); }
+  .news-card:hover .card-title { color: var(--navy-main); }
 
   .card-summary {
     margin: 0 0 10px;
@@ -875,8 +875,8 @@
   }
 
   .angle-preview {
-    background: var(--green-soft);
-    border-left: 3px solid var(--green-main);
+    background: var(--navy-soft);
+    border-left: 3px solid var(--navy-main);
     border-radius: 0 6px 6px 0;
     padding: 8px 10px;
     margin-bottom: 10px;
@@ -885,7 +885,7 @@
     line-height: 1.45;
   }
   .angle-preview strong {
-    color: var(--green-main);
+    color: var(--navy-main);
     font-size: 11.3px;
     display: block;
     margin-bottom: 2px;
@@ -921,10 +921,10 @@
     border-radius: 4px;
     flex-shrink: 0;
   }
-  .st-wip { background: var(--green-soft); color: var(--green-main); }
+  .st-wip { background: var(--navy-soft); color: var(--navy-main); }
   .st-done { background: var(--brown-soft); color: var(--brown-deep); }
   .open-hint {
-    color: var(--green-main);
+    color: var(--navy-main);
     font-weight: 700;
     white-space: nowrap;
   }
@@ -966,7 +966,7 @@
   .drawer-head-title {
     font-size: 13px;
     font-weight: 800;
-    color: var(--green-main);
+    color: var(--navy-main);
   }
   .drawer-close {
     background: var(--surface);
@@ -1019,8 +1019,8 @@
     line-height: 1.6;
   }
   .d-box {
-    border: 1px solid var(--green-main);
-    background: var(--green-soft);
+    border: 1px solid var(--navy-main);
+    background: var(--navy-soft);
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 18px;
@@ -1029,7 +1029,7 @@
     margin: 0 0 10px;
     font-size: 13.5px;
     font-weight: 800;
-    color: var(--green-main);
+    color: var(--navy-main);
   }
   .d-box ul {
     margin: 0 0 12px;
@@ -1048,7 +1048,7 @@
   .source-pill {
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    color: var(--green-main);
+    color: var(--navy-main);
     padding: 3px 9px;
     border-radius: 999px;
     font-size: 12px;
@@ -1071,7 +1071,7 @@
     cursor: pointer;
   }
   .st-btn.active-star { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-  .st-btn.active-wip { background: var(--green-soft); border-color: var(--green-main); color: var(--green-main); }
+  .st-btn.active-wip { background: var(--navy-soft); border-color: var(--navy-main); color: var(--navy-main); }
   .st-btn.active-done { background: var(--brown-soft); border-color: var(--brown-mid); color: var(--brown-deep); }
   .d-memo {
     width: 100%;
@@ -1085,7 +1085,7 @@
     font-size: 13px;
     resize: vertical;
   }
-  .d-memo:focus { outline: none; border-color: var(--green-main); }
+  .d-memo:focus { outline: none; border-color: var(--navy-main); }
   .drawer-foot {
     padding: 14px 22px;
     border-top: 1px solid var(--border);
@@ -1094,7 +1094,7 @@
     gap: 10px;
   }
   .btn-primary {
-    background: var(--green-main);
+    background: var(--navy-main);
     color: #fff;
     text-decoration: none;
     padding: 10px 18px;
@@ -1103,8 +1103,8 @@
     font-weight: 700;
     display: inline-block;
   }
-  [data-theme="dark"] .btn-primary { color: #0e1a14; }
-  .btn-primary:hover { background: var(--green-hover); }
+  [data-theme="dark"] .btn-primary { color: #101a2c; }
+  .btn-primary:hover { background: var(--navy-hover); }
 
   .empty-state {
     background: var(--surface);
@@ -1126,8 +1126,8 @@
 
   /* Morning Briefing (08:30 Pitch Mode) */
   .briefing-box {
-    background: linear-gradient(135deg, var(--surface) 0%, var(--green-soft) 100%);
-    border: 1.5px solid var(--green-main);
+    background: linear-gradient(135deg, var(--surface) 0%, var(--navy-soft) 100%);
+    border: 1.5px solid var(--navy-main);
     border-radius: 12px;
     padding: 16px 18px;
     margin-bottom: 22px;
@@ -1148,14 +1148,14 @@
     flex-wrap: wrap;
   }
   .briefing-pill {
-    background: var(--green-main);
+    background: var(--navy-main);
     color: #fff;
     font-size: 11px;
     font-weight: 800;
     padding: 3px 8px;
     border-radius: 999px;
   }
-  [data-theme="dark"] .briefing-pill { color: #0e1a14; }
+  [data-theme="dark"] .briefing-pill { color: #101a2c; }
   .briefing-title {
     margin: 0;
     font-size: 16.5px;
@@ -1224,7 +1224,7 @@
   .brief-item {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-left: 4px solid var(--green-main);
+    border-left: 4px solid var(--navy-main);
     border-radius: 8px;
     padding: 12px 13px;
     cursor: pointer;
@@ -1236,7 +1236,7 @@
   }
   .brief-item:hover {
     transform: translateY(-2px);
-    border-color: var(--green-main);
+    border-color: var(--navy-main);
     box-shadow: var(--shadow);
   }
   .brief-meta {
@@ -1254,7 +1254,7 @@
     border-radius: 4px;
   }
   .brief-badge {
-    color: var(--green-main);
+    color: var(--navy-main);
     font-weight: 800;
   }
   .brief-theme {
@@ -1281,7 +1281,7 @@
     line-height: 1.45;
   }
   .brief-alt strong {
-    color: var(--green-main);
+    color: var(--navy-main);
     display: block;
     font-size: 11px;
     margin-bottom: 2px;
@@ -1299,7 +1299,7 @@
   .disc-card {
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-top: 3px solid var(--green-main);
+    border-top: 3px solid var(--navy-main);
     border-radius: 9px;
     padding: 13px 14px;
     display: flex;
@@ -1352,7 +1352,7 @@
     list-style: none;
     margin: 0;
     padding: 0 0 0 12px;
-    border-left: 2px solid var(--green-main);
+    border-left: 2px solid var(--navy-main);
   }
   .tl-item {
     position: relative;
@@ -1368,7 +1368,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--green-main);
+    background: var(--navy-main);
   }
   .tl-item.current::before {
     background: var(--red-excl);
@@ -1384,7 +1384,7 @@
     color: var(--ink);
     line-height: 1.38;
   }
-  .tl-item:hover .tl-title { color: var(--green-main); text-decoration: underline; }
+  .tl-item:hover .tl-title { color: var(--navy-main); text-decoration: underline; }
   .excl-inline { color: var(--red-excl); font-weight: 900; margin-right: 3px; }
   .tp-press_release { background: var(--bg-sub); color: var(--ink-3); border: 1px solid var(--border); }
 
@@ -1416,7 +1416,7 @@
     cursor: pointer;
   }
   .mobile-bottom-nav .mb-icon { font-size: 16px; line-height: 1.1; }
-  .mobile-bottom-nav .mb-btn.active { color: var(--green-main); }
+  .mobile-bottom-nav .mb-btn.active { color: var(--navy-main); }
 
   /* Explicit Mobile Mode (toggleable on PC too!) */
   [data-view="mobile"] body,
@@ -1759,7 +1759,7 @@
     const persBadge = a.isPersonnel ? '<span class="pers-tag">인사</span>' : '';
     const histList = (a.issueTopic && topicIndex[a.issueTopic]) ? topicIndex[a.issueTopic] : [];
     const histBadge = (histList.length >= 2 && cat !== 'dart' && cat !== 'global_watch') ? `<span class="history-chip">🕒 히스토리 ${histList.length}건</span>` : '';
-    const leadText = a.leadSummary || a.summary || '';
+    const leadText = cat === 'global_watch' ? (a.globalBrief?.sourceExcerpt || '') : (a.leadSummary || a.summary || '');
     const descHtml = leadText ? (q ? highlightHtml(leadText, q) : esc(leadText)) : '클릭해 기사 리드·업계 맥락·취재 조언을 확인하세요.';
     const primaryAngle = (a.angles && a.angles[0]) ? a.angles[0] : '';
     const tags = (a.tags || []).slice(0, 4).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
@@ -1788,7 +1788,7 @@
           <div class="naver-text">
             <h3 class="naver-title">${titleHtml}</h3>
             <p class="naver-desc">${descHtml}</p>
-            ${(cat === 'global_watch' && a.globalBrief) ? `<div class="excl-hint-line"><strong>💡 추천 가제</strong>${esc(a.globalBrief.draftHeadline)}</div>` : (a.isExclusive && primaryAngle ? `<div class="excl-hint-line"><strong>🔥 추가 취재</strong>${esc(primaryAngle)}</div>` : '')}
+            ${(a.isExclusive && primaryAngle ? `<div class="excl-hint-line"><strong>🔥 추가 취재</strong>${esc(primaryAngle)}</div>` : '')}
             <div class="naver-foot">
               <div class="tag-list">${tags} ${statusBadge}</div>
               <span class="open-hint">브리핑 →</span>
@@ -1861,7 +1861,7 @@
     const borderClass = (cat === 'securities' || cat === 'dart' || cat === 'global_watch' || a.isPersonnel || a.isExclusive) ? 'tier-1' : (cat === 'bank_finance' || cat === 'policy_politics' ? 'tier-2' : 'tier-3');
     const primaryAngle = (a.angles && a.angles[0]) ? a.angles[0] : '';
     const angleLabel = a.isExclusive ? '🔥 추가 취재 요청 (단독 후속)' : '바로 써먹는 후속 취재 조언';
-    const leadText = a.leadSummary || a.summary || '';
+    const leadText = cat === 'global_watch' ? (a.globalBrief?.sourceExcerpt || '') : (a.leadSummary || a.summary || '');
     const ctxText = a.historyContext || '';
     const tags = (a.tags || []).slice(0, 3).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
     const statusBadge = rec.status === 'wip'
@@ -1949,7 +1949,7 @@
           </div>
           <h3 class="card-title">${titleHtml}</h3>
           <p class="card-summary ${leadText ? '' : 'empty'}">${leadText ? esc(leadText) : '클릭해 맥락·취재 조언 확인'}</p>
-          ${(cat === 'global_watch' && a.globalBrief) ? `<div class="excl-hint-line"><strong>💡 가제</strong>${esc(a.globalBrief.draftHeadline)}</div>` : (a.isExclusive && primaryAngle ? `<div class="excl-hint-line"><strong>🔥 추가 취재</strong>${esc(primaryAngle)}</div>` : '')}
+          ${(a.isExclusive && primaryAngle ? `<div class="excl-hint-line"><strong>🔥 추가 취재</strong>${esc(primaryAngle)}</div>` : '')}
         </div>
         <div class="card-foot">
           <div class="tag-list">${tags} ${statusBadge}</div>
@@ -2255,9 +2255,11 @@
 
     if (a.category === 'global_watch' && a.globalBrief) {
       const gb = a.globalBrief;
+      const sourceSearch = 'https://www.google.com/search?q=' + encodeURIComponent((gb.origTitle || a.title) + ' ' + a.media);
+      const isDirectFile = /^https?:\/\//i.test(a.link) && /\.(pdf|docx?|xlsx?|csv|zip)(?:[?#]|$)/i.test(a.link);
       const matchedHtml = (gb.matchedDomesticTitles && gb.matchedDomesticTitles.length)
         ? `<div style="margin-top:8px;font-size:12px;color:var(--ink-2);"><strong>국내 선행 보도 매칭:</strong><ul style="margin:4px 0 0;padding-left:16px;">${gb.matchedDomesticTitles.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`
-        : `<div style="margin-top:6px;font-size:12.5px;font-weight:700;color:var(--red-excl);">현재 수집된 국내 언론사 91개 피드에서 동일 사건 보도가 발견되지 않았습니다. 아래 버튼으로 네이버 뉴스 최종 대조 후 신속히 [단독] 기사화를 검토하세요!</div>`;
+        : `<div style="margin-top:6px;font-size:12.5px;font-weight:700;color:var(--red-excl);">수집된 국내 기사에서 같은 사안을 찾지 못했습니다. 회사명과 상대방명으로 선행 보도를 추가 확인하세요.</div>`;
       const qHtml = (gb.questions || []).map(x => `<li>${esc(x)}</li>`).join('');
 
       document.getElementById('drawerBody').innerHTML = `
@@ -2269,18 +2271,18 @@
         </div>
         <h2 class="d-headline">${esc(gb.origTitle || a.title)}</h2>
         <div class="d-summary">
-          <div style="font-size:11.5px;font-weight:800;color:var(--green-main);margin-bottom:4px;">① 대상 회사·계열 관계 & 국내 보도 대조</div>
+          <div style="font-size:11.5px;font-weight:800;color:var(--navy-main);margin-bottom:4px;">① 대상 회사·계열 관계 & 국내 보도 대조</div>
           <div><strong>국내 대상:</strong> ${esc(gb.korCompany)} (${esc(gb.entityNote)})</div>
           ${matchedHtml}
           <a class="btn-check-naver" href="${esc(gb.naverCheckUrl)}" target="_blank" rel="noopener noreferrer">🔍 네이버 뉴스 국내 선행보도 최종 대조 ↗</a>
         </div>
         <div class="d-pitch-card">
-          <h4>② 추천 가제(제목 방향) · 압축 리드 초안</h4>
-          <p class="d-pitch-headline">${esc(gb.draftHeadline)}</p>
-          <p class="d-pitch-lead">${esc(gb.draftLead)}</p>
+          <h4>② 출처가 공개한 내용</h4>
+          ${gb.sourceExcerpt ? `<p>${esc(gb.sourceExcerpt)}</p><p>피드에 공개된 발췌문 · 본문과 첨부는 출처에서 확인</p>` : '<p>현재 확보한 내용은 위 원제와 출처입니다. 본문·수치·첨부는 원문에서 확인하세요.</p>'}
+          <a class="btn-check-naver" href="${esc(isDirectFile ? a.link : sourceSearch)}" target="_blank" rel="noopener noreferrer">${isDirectFile ? '원본 파일 열기 ↗' : '발행처 원문·공개 첨부 찾기 ↗'}</a>
         </div>
         <div class="d-context-box">
-          <h4>③ 국내 업계 맥락 & 야마 (왜 지금 기사로 써야 하나)</h4>
+          <h4>③ 국내 기사로 연결할 취재 방향</h4>
           <p>${esc(gb.yama)}</p>
         </div>
         <div class="d-box">
@@ -2322,7 +2324,7 @@
       <h2 class="d-headline">${formatDisplayTitle(a)}</h2>
       ${a.image ? `<div class="d-thumb-wrap"><img src="${esc(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></div>` : ''}
       <div class="d-summary">
-        <div style="font-size:11.5px;font-weight:800;color:var(--green-main);margin-bottom:4px;">${a.category === 'dart' ? '공시 핵심 내용 정리' : '기사 리드 · 핵심 요약'}</div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--navy-main);margin-bottom:4px;">${a.category === 'dart' ? '공시 핵심 내용 정리' : '기사 리드 · 핵심 요약'}</div>
         ${esc(a.leadSummary || a.summary || '원문 링크에서 세부 내용을 확인하세요.')}
       </div>
       ${a.historyContext ? `
