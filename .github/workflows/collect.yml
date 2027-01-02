@@ -21,6 +21,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run RSS + DART collector
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         shell: pwsh
         run: |
           ./collect.ps1 -TimeoutSec 6 -MaxOgFetchPerRun 25

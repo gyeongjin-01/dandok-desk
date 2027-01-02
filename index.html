@@ -259,6 +259,9 @@
   }
   .nav-tabs {
     display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
     gap: 2px;
     align-items: center;
   }
@@ -1450,8 +1453,8 @@
   [data-view="mobile"] .logo-mark { font-size: 20px; }
   [data-view="mobile"] .logo-sub { font-size: 11px; }
   [data-view="mobile"] .toolbar-row { padding: 4px 10px 0; gap: 6px; }
-  [data-view="mobile"] .nav-tabs { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  [data-view="mobile"] .nav-tabs::-webkit-scrollbar { display: none; }
+  [data-view="mobile"] .nav-tabs { gap: 0 2px; }
+
   [data-view="mobile"] .nav-tab { padding: 8px 9px 7px; font-size: 12.5px; }
   [data-view="mobile"] .search-group { width: 100%; padding: 4px 0 8px; }
   [data-view="mobile"] .search-input { flex: 1; width: auto; min-width: 0; font-size: 13px; }
@@ -1477,8 +1480,8 @@
     .logo-mark { font-size: 21px; }
     .logo-sub { font-size: 11px; }
     .toolbar-row { padding: 4px 12px 0; }
-    .nav-tabs { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tabs { gap: 0 2px; }
+  
     .nav-tab { padding: 8px 9px 7px; font-size: 12.5px; }
     .search-group { width: 100%; padding: 4px 0 8px; }
     .search-input { flex: 1; width: auto; min-width: 0; }
@@ -2091,6 +2094,13 @@
         }
       }
 
+      const ceoNews = list.filter(a => a.subBadge === 'CEO 행사·발언' && !heroIds.has(a.id))
+        .sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
+      if (ceoNews.length) {
+        html += `<div class="sec-head t1"><h2 class="sec-title">금융회사 CEO 행사·발언</h2></div>
+          ${renderCollection(ceoNews.slice(0, 6), q)}`;
+      }
+
       // 2. [단독] 기사 (추가 취재 요청)
       if (exclRest.length) {
         const totalExcl = list.filter(a => a.isExclusive).length;
@@ -2309,7 +2319,10 @@
           <a class="btn-check-naver" href="${esc(gb.naverCheckUrl)}" target="_blank" rel="noopener noreferrer">🔍 네이버 뉴스 국내 선행보도 최종 대조 ↗</a>
         </div>
         <div class="d-pitch-card">
-          <h4>② 출처가 공개한 내용</h4>
+          <h4>② 한국어 번역·기사화 검토</h4>
+          ${gb.koreanText ? `<p><strong>${esc(gb.koreanScope)}</strong></p><p style="white-space:pre-wrap;">${esc(gb.koreanText)}</p>` : '<p>자동 번역·분석이 아직 없습니다.</p>'}
+          <a class="btn-check-naver" href="${esc('https://translate.google.com/?sl=auto&tl=ko&op=translate&text=' + encodeURIComponent([gb.origTitle || a.title, gb.sourceExcerpt].filter(Boolean).join('\n')))}" target="_blank" rel="noopener noreferrer">확보한 텍스트 한국어 번역 ↗</a>
+          <h4>출처가 공개한 내용</h4>
           ${gb.sourceExcerpt ? `<p>${esc(gb.sourceExcerpt)}</p><p>피드에 공개된 발췌문 · 본문과 첨부는 출처에서 확인</p>` : '<p>현재 확보한 내용은 위 원제와 출처입니다. 본문·수치·첨부는 원문에서 확인하세요.</p>'}
           <a class="btn-check-naver" href="${esc(isDirectFile ? a.link : sourceSearch)}" target="_blank" rel="noopener noreferrer">${isDirectFile ? '원본 파일 열기 ↗' : '발행처 원문·공개 첨부 찾기 ↗'}</a>
         </div>
