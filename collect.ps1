@@ -239,7 +239,7 @@ $financeSubjectRegex = '(금융|은행|증권|자산운용|운용사|보험|생�
 function Detect-IssueTopic([string]$title, [string]$summary, [bool]$isPers, [string]$cat) {
     # Use TITLE-first subject matching to prevent false-positive topic clustering
     $titleHasFinSubj = ($title -match $financeSubjectRegex)
-    if ($title -match '두나무|네이버파이낸셜|업비트.*합병|기업결합') { return '두나무·네이버·미래에셋 딜' }
+    if ($title -match '두나무|네이버파이낸셜|업비트' -and $title -match '합병|기업결합|인수|지분') { return '두나무·네이버·미래에셋 딜' }
     if ($title -match '해킹|해외\s*IP|IP\s*차단|보안\s*전수점검|보안점검|전산장애|MTS.*보안|정보유출' -and ($titleHasFinSubj -or $title -match 'MTS|HTS|주식앱|금융권')) { return '금융권 보안·MTS 해외IP 차단' }
     if ($title -match '스테이블코인|원화코인|토큰증권|STO' -or ($title -match '디지털자산|가상자산' -and $titleHasFinSubj)) { return '디지털자산·스테이블코인·STO' }
     if ($title -match '성과급|임단협|특별상여' -and $titleHasFinSubj) { return '금융권 성과급·임단협' }
@@ -338,9 +338,16 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
     }
 
     $mPRTitle = Match-Keywords $title $kwPressRelease
-    $isPressRelease = (-not $isExcl -and -not $isFinancePersonnel -and -not $isFinanceReport -and ($mPRTitle.Count -gt 0) -and ($title -notmatch $hardNewsGuardPattern))
+    $isCampaignPromotion = (
+        $title -match '임직원\s*참여|온실가스.{0,30}감축|자원\s*순환|재활용|ESG|캠페인' -and
+        "$title $summary" -match '임직원\s*참여형?\s*(자원\s*순환|재활용|친환경|ESG)?\s*캠페인|자원\s*순환\s*캠페인|나두\s*[-–]?\s*으쓱'
+    )
+    $isPressRelease = (
+        -not $isExcl -and $title -notmatch $hardNewsGuardPattern -and
+        ($isCampaignPromotion -or (-not $isFinancePersonnel -and -not $isFinanceReport -and $mPRTitle.Count -gt 0))
+    )
 
-    if (-not $isExcl -and -not ($isFinancePersonnel -or $titleHasSec -or $titleHasCap -or $isFinanceReport -or $titleHasReport -or $titleHasMarket -or $titleHasReg -or $isPoliticsFinance -or $titleHasBank)) {
+    if (-not $isExcl -and -not ($isPressRelease -or $isFinancePersonnel -or $titleHasSec -or $titleHasCap -or $isFinanceReport -or $titleHasReport -or $titleHasMarket -or $titleHasReg -or $isPoliticsFinance -or $titleHasBank)) {
         return $null
     }
 
