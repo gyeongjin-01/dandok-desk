@@ -1668,50 +1668,61 @@
     }
 
     if (state.tab === 'all' && !q && state.media === 'all') {
-      // Priority 1: Securities / Asset Mgmt
-      const secsAll = list.filter(a => a.category === 'securities');
-      // Priority 2: [단독] exclusives (all finance/capital market exclusives)
-      const exclAll = list.filter(a => a.isExclusive);
-      // Priority 3: Major Issues (Policy/Politics + Bank/Holding high-priority non-exclusives)
-      const majorIssues = list.filter(a => !a.isExclusive && (a.category === 'policy_politics' || a.category === 'bank_finance'))
+      // Hero Top Priority: 1) Securities [단독] -> 2) Finance Industry [단독] -> 3) Securities Core
+      const topHeroPool = [...list]
+        .filter(a => a.isExclusive || a.category === 'securities')
+        .sort((a, b) => {
+          const rank = x => (x.isExclusive && x.category === 'securities') ? 0
+            : (x.isExclusive && ['bank_finance', 'policy_politics', 'finance_reports'].includes(x.category)) ? 1
+            : (x.isExclusive) ? 2
+            : 3;
+          return (rank(a) - rank(b)) || (new Date(b.pubDate) - new Date(a.pubDate));
+        });
+      const heroSet = topHeroPool.slice(0, 3);
+      const heroIds = new Set(heroSet.map(x => x.id));
+
+      const secsRest = list.filter(a => a.category === 'securities' && !heroIds.has(a.id));
+      const exclRest = list.filter(a => a.isExclusive && !heroIds.has(a.id));
+      const majorIssues = list.filter(a => !a.isExclusive && !heroIds.has(a.id) && (a.category === 'policy_politics' || a.category === 'bank_finance'))
         .sort((a, b) => (b.score - a.score) || (new Date(b.pubDate) - new Date(a.pubDate)));
       const dartAll = list.filter(a => a.category === 'dart');
-      const finReps = list.filter(a => a.category === 'finance_reports');
-      const mkts = list.filter(a => a.category === 'market_recap');
+      const finReps = list.filter(a => a.category === 'finance_reports' && !heroIds.has(a.id));
+      const mkts = list.filter(a => a.category === 'market_recap' && !heroIds.has(a.id));
       let html = renderMorningBriefing();
 
-      // 1. 증권사·자산운용사 핵심 이슈
-      if (secsAll.length) {
+      // 1. 메인 톱: 금융·증권 [단독] 우선 + 증권·운용 핵심
+      if (heroSet.length) {
+        const totalSecCount = list.filter(a => a.category === 'securities').length;
         html += `
           <div class="sec-head t1">
-            <h2 class="sec-title">1. 증권사·자산운용사 핵심 이슈</h2>
-            <button class="sec-more-btn" data-jump="securities">증권·운용 전체 ${secsAll.length}건 →</button>
+            <h2 class="sec-title">1. 메인 톱 · 증권·금융 [단독] 우선 & 핵심 이슈</h2>
+            <button class="sec-more-btn" data-jump="securities">증권·운용 전체 ${totalSecCount}건 →</button>
           </div>
         `;
-        if (secsAll.length >= 2) {
-          const hero = secsAll[0];
-          const side = secsAll.slice(1, 3);
-          const rest = secsAll.slice(3, 9);
+        if (heroSet.length >= 2) {
           html += `
             <div class="hero-grid">
-              ${renderCard(hero, true, false)}
-              <div class="hero-side">${side.map(a => renderCard(a, false, true)).join('')}</div>
+              ${renderCard(heroSet[0], true, false)}
+              <div class="hero-side">${heroSet.slice(1, 3).map(a => renderCard(a, false, true)).join('')}</div>
             </div>
           `;
-          if (rest.length) html += `<div class="card-grid">${rest.map(a => renderCard(a, false, false)).join('')}</div>`;
         } else {
-          html += `<div class="card-grid">${secsAll.map(a => renderCard(a, false, false)).join('')}</div>`;
+          html += `<div class="card-grid">${heroSet.map(a => renderCard(a, false, false)).join('')}</div>`;
+        }
+        if (secsRest.length) {
+          html += `<div class="card-grid">${secsRest.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>`;
         }
       }
 
       // 2. [단독] 기사 (추가 취재 요청)
-      if (exclAll.length) {
+      if (exclRest.length) {
+        const totalExcl = list.filter(a => a.isExclusive).length;
         html += `
           <div class="sec-head t1">
             <h2 class="sec-title">2. [단독] 금융·자본시장 단독 (추가 취재 요청)</h2>
-            <button class="sec-more-btn" data-jump="exclusive">[단독] 전체 ${exclAll.length}건 →</button>
+            <button class="sec-more-btn" data-jump="exclusive">[단독] 전체 ${totalExcl}건 →</button>
           </div>
-          <div class="card-grid">${exclAll.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
+          <div class="card-grid">${exclRest.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
         `;
       }
 

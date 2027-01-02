@@ -92,5 +92,6 @@
   { "media": "퍼블릭뉴스", "section": "전체", "group": "경제지", "url": "https://www.psnews.co.kr/rss/allArticle.xml" },
   { "media": "비즈니스코리아", "section": "전체", "group": "경제지", "url": "https://www.businesskorea.co.kr/rss/allArticle.xml" },
   { "media": "천지일보", "section": "전체", "group": "종합지·방송", "url": "https://www.newscj.com/rss/allArticle.xml" },
-  { "media": "폴리뉴스", "section": "전체", "group": "종합지·방송", "url": "https://www.polinews.co.kr/rss/allArticle.xml" }
+  { "media": "폴리뉴스", "section": "전체", "group": "종합지·방송", "url": "https://www.polinews.co.kr/rss/allArticle.xml" },
+  { "media": "뉴스웨이", "section": "금융·증권", "group": "경제지", "url": "https://news.google.com/rss/search?q=site:newsway.co.kr+%EA%B8%88%EC%9C%B5+OR+%EC%A6%9D%EA%B6%8C+OR+%EC%9D%80%ED%96%89+OR+%EC%9E%90%EC%82%B0%EC%9A%B4%EC%9A%A9+OR+%EB%8B%A8%EB%8F%85&hl=ko&gl=KR&ceid=KR:ko" }
 ]

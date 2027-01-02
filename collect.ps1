@@ -185,8 +185,7 @@ $kwReport = @(
 )
 $kwMarketRecap = @(
     '코스피','코스닥','외국인 순매수','기관 순매수','시황','뉴욕증시','나스닥','다우지수','S&P500','특징주','[특징주]',
-    '원/달러','원달러','환율','국채금리','채권시장','금값','국제유가','52주 신고가','52주 최저가','상한가','하한가','증시','롤러코스피',
-    '로봇주','반도체주','방산주','조선주'
+    '원/달러','원달러','환율','국채금리','채권시장','52주 신고가','52주 최저가','상한가','하한가','증시','롤러코스피'
 )
 $kwFinanceSectorForReport = @(
     '금융','증권','은행','보험','생보','손보','카드','캐피탈','여전사','저축은행','신탁','자산운용','운용사',
@@ -326,6 +325,17 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
     $isFinanceReport = $isAnalystFinance -or (($titleHasCredit -or $titleHasReport -or ($mCredit.Count -gt 0 -and $mFinRep.Count -gt 0)) -and ($titleHasFinRep -or $mFinRep.Count -ge 2))
     $isFinancePersonnel = ($titleHasPers -and ($titleHasSec -or $titleHasBank -or $titleHasReg -or $titleHasFinRep -or $mSec.Count -gt 0 -or $mBank.Count -gt 0))
 
+    # Financial industry relevance gate: exclude capital-market/market-recap items unrelated to the financial industry
+    $hasFinanceIndustryLink = (
+        $titleHasSec -or $titleHasBank -or $titleHasReg -or $isFinanceReport -or $isFinancePersonnel -or
+        ($mSec.Count -gt 0) -or ($mBank.Count -gt 0) -or ($mReg.Count -gt 0) -or ($mFinRep.Count -gt 0) -or
+        ($text -match '증권사|자산운용|운용사|금융권|금융투자|금융위|금감원|한국은행|거래소|KRX|금투협|은행|보험|카드|ETF|펀드|리서치|애널리스트|채권시장|국채금리|코스피|코스닥|공매도|밸류업')
+    )
+    # Exclude non-financial capital-market / market-recap noise (e.g., pure oil/gasoline/geopolitics/non-finance real estate)
+    if (-not $hasFinanceIndustryLink) {
+        return $null
+    }
+
     $mPRTitle = Match-Keywords $title $kwPressRelease
     $isPressRelease = (-not $isExcl -and -not $isFinancePersonnel -and -not $isFinanceReport -and ($mPRTitle.Count -gt 0) -and ($title -notmatch $hardNewsGuardPattern))
 
@@ -374,12 +384,18 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
         $score = 78 + ($mAnalyst.Count * 15) + ($mCredit.Count * 14) + ($mRep.Count * 8)
     }
     elseif ($titleHasMarket -and -not $titleHasSec -and -not $titleHasReg -and -not $isExcl) {
+        if (-not ($mSec.Count -gt 0 -or $mBank.Count -gt 0 -or $mReg.Count -gt 0 -or $mFinRep.Count -gt 0 -or $title -match '코스피|코스닥|증시|증권|채권|국채|환율|외국인|기관|ETF|금리')) {
+            return $null
+        }
         $category = 'market_recap'
         $categoryLabel = '자본시장·시황'
         $subBadge = '자본시장 시황'
         $score = 55 + ($mMkt.Count * 8)
     }
     elseif ($titleHasReport -and -not $titleHasSec -and -not $titleHasReg -and -not $isExcl) {
+        if (-not ($mSec.Count -gt 0 -or $mBank.Count -gt 0 -or $mFinRep.Count -gt 0 -or $title -match '증권|금융|은행|보험|자산운용|ETF|리서치')) {
+            return $null
+        }
         $category = 'market_recap'
         $categoryLabel = '자본시장·시황'
         $subBadge = '종목·시황 리포트'
@@ -797,6 +813,10 @@ foreach ($f in $feeds) {
         foreach ($it in $items) {
             $title = Clean-Text $it.title
             if ([string]::IsNullOrWhiteSpace($title)) { continue }
+            # Strip Google News RSS trailing " - MediaName" suffix
+            if ($f.url -match 'news\.google\.com') {
+                $title = ($title -replace ("\s+-\s+" + [regex]::Escape($f.media) + "$"), '').Trim()
+            }
             $isExcl = ($title -match $exclPattern)
 
             $pubIso = Parse-PubDate $it.pubDate
