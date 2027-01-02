@@ -2,7 +2,12 @@
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1f6f50" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="체킹데스크" />
+<link rel="manifest" href="manifest.json" />
 <title>체킹 뉴스데스크 | 증권·금융·자본시장 실시간 브리핑</title>
 <style>
   :root,
@@ -887,10 +892,323 @@
   .footer {
     border-top: 1px solid var(--border);
     background: var(--brown-soft);
-    padding: 20px;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     text-align: center;
     font-size: 12px;
     color: var(--ink-3);
+  }
+
+  /* Morning Briefing (08:30 Pitch Mode) */
+  .briefing-box {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--green-soft) 100%);
+    border: 1.5px solid var(--green-main);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .briefing-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .briefing-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .briefing-pill {
+    background: var(--green-main);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  [data-theme="dark"] .briefing-pill { color: #0e1a14; }
+  .briefing-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 900;
+    color: var(--brown-deep);
+    letter-spacing: -0.02em;
+  }
+  .briefing-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .briefing-toggle-btn {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .briefing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .briefing-box.collapsed .briefing-grid { display: none; }
+  .brief-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green-main);
+    border-radius: 8px;
+    padding: 12px 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .brief-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--green-main);
+    box-shadow: var(--shadow);
+  }
+  .brief-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .brief-num {
+    background: var(--brown-deep);
+    color: var(--surface);
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .brief-badge {
+    color: var(--green-main);
+    font-weight: 800;
+  }
+  .brief-theme {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--brown-deep);
+    margin: 2px 0 0;
+  }
+  .brief-headline {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .brief-alt {
+    background: var(--brown-soft);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.8px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+  .brief-alt strong {
+    color: var(--green-main);
+    display: block;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+
+  /* Disclosure Hub Cards */
+  .disclosure-hub {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 980px) { .disclosure-hub { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .disclosure-hub { grid-template-columns: 1fr; } }
+  .disc-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--green-main);
+    border-radius: 9px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .disc-card h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--brown-deep);
+  }
+  .disc-card p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.48;
+  }
+  .disc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Issue Timeline (History) */
+  .history-chip {
+    background: var(--brown-soft);
+    color: var(--brown-deep);
+    border: 1px solid var(--border-strong);
+    font-size: 10.8px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .d-timeline {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sub);
+    border-radius: 8px;
+    padding: 14px 15px;
+    margin-bottom: 16px;
+  }
+  .d-timeline h4 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--brown-deep);
+  }
+  .tl-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 12px;
+    border-left: 2px solid var(--green-main);
+  }
+  .tl-item {
+    position: relative;
+    padding: 0 0 10px 10px;
+    cursor: pointer;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: -17px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green-main);
+  }
+  .tl-item.current::before {
+    background: var(--red-excl);
+  }
+  .tl-meta {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-weight: 700;
+  }
+  .tl-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.38;
+  }
+  .tl-item:hover .tl-title { color: var(--green-main); text-decoration: underline; }
+  .excl-inline { color: var(--red-excl); font-weight: 900; margin-right: 3px; }
+  .tp-press_release { background: var(--bg-sub); color: var(--ink-3); border: 1px solid var(--border); }
+
+  /* Mobile Dedicated App Mode & Responsive Polish */
+  .mobile-bottom-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    background: var(--surface);
+    border-top: 1px solid var(--border-strong);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  }
+  .mobile-bottom-nav .mb-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--ink-3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 2px;
+    cursor: pointer;
+  }
+  .mobile-bottom-nav .mb-icon { font-size: 16px; line-height: 1.1; }
+  .mobile-bottom-nav .mb-btn.active { color: var(--green-main); }
+
+  /* Explicit Mobile Mode (toggleable on PC too!) */
+  [data-view="mobile"] body,
+  body.mobile-mode {
+    padding-bottom: 66px;
+  }
+  [data-view="mobile"] .util-inner,
+  [data-view="mobile"] .masthead-center,
+  [data-view="mobile"] .toolbar-row,
+  [data-view="mobile"] .container,
+  [data-view="mobile"] .footer {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  [data-view="mobile"] .util-inner { padding: 6px 12px; gap: 6px; }
+  [data-view="mobile"] .live-pill,
+  [data-view="mobile"] #updatedAt { display: none; }
+  [data-view="mobile"] .masthead-center { padding: 10px 12px 6px; }
+  [data-view="mobile"] .logo-mark { font-size: 20px; }
+  [data-view="mobile"] .logo-sub { font-size: 11px; }
+  [data-view="mobile"] .toolbar-row { padding: 4px 10px 0; gap: 6px; }
+  [data-view="mobile"] .nav-tabs { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  [data-view="mobile"] .nav-tabs::-webkit-scrollbar { display: none; }
+  [data-view="mobile"] .nav-tab { padding: 8px 9px 7px; font-size: 12.5px; }
+  [data-view="mobile"] .search-group { width: 100%; padding: 4px 0 8px; }
+  [data-view="mobile"] .search-input { flex: 1; width: auto; min-width: 0; font-size: 13px; }
+  [data-view="mobile"] .select-clean { max-width: 105px; font-size: 12px; }
+  [data-view="mobile"] .container { padding: 12px 12px 76px; }
+  [data-view="mobile"] .hero-grid,
+  [data-view="mobile"] .card-grid,
+  [data-view="mobile"] .briefing-grid,
+  [data-view="mobile"] .disclosure-hub { grid-template-columns: 1fr; gap: 12px; }
+  [data-view="mobile"] .hero-main { padding: 14px 14px; }
+  [data-view="mobile"] .hero-headline { font-size: 17.5px; }
+  [data-view="mobile"] .news-card { padding: 13px 14px; }
+  [data-view="mobile"] .card-thumb-wrap { width: calc(100% + 28px); margin: -13px -14px 11px -14px; }
+  [data-view="mobile"] .card-title { font-size: 15px; }
+  [data-view="mobile"] .drawer { width: 100vw; }
+  [data-view="mobile"] .mobile-bottom-nav { display: flex; max-width: 480px; margin: 0 auto; }
+
+  @media (max-width: 768px) {
+    .util-inner { padding: 6px 12px; }
+    .live-pill, #updatedAt { display: none; }
+    .masthead-center { padding: 11px 12px 7px; }
+    .logo-mark { font-size: 21px; }
+    .logo-sub { font-size: 11px; }
+    .toolbar-row { padding: 4px 12px 0; }
+    .nav-tabs { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab { padding: 8px 9px 7px; font-size: 12.5px; }
+    .search-group { width: 100%; padding: 4px 0 8px; }
+    .search-input { flex: 1; width: auto; min-width: 0; }
+    .container { padding: 12px 12px 80px; }
+    .mobile-bottom-nav { display: flex; }
+    .footer { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
   }
 </style>
 </head>
@@ -903,9 +1221,10 @@
       <a href="#" id="tickerLink" class="ticker-link" target="_blank" rel="noopener noreferrer">체킹 뉴스데스크 데이터를 불러오는 중...</a>
     </div>
     <div class="util-right">
-      <span class="live-pill"><span class="live-dot"></span>5분 자동 모니터링</span>
+      <span class="live-pill"><span class="live-dot"></span>자동 모니터링</span>
       <span id="updatedAt">업데이트: -</span>
       <button class="util-btn" id="toggleFeedsBtn">피드 상태</button>
+      <button class="theme-toggle" id="viewModeToggle" title="모바일 앱 모드 / PC 모드 전환">📱 모바일 모드</button>
       <button class="theme-toggle" id="themeToggle" title="라이트/다크 모드 전환">🌙 다크</button>
     </div>
   </div>
@@ -922,13 +1241,15 @@
 
   <div class="toolbar-row">
     <div class="nav-tabs" id="navTabs">
-      <button class="nav-tab active" data-tab="all">메인 (증권·금융) <span class="tab-cnt" id="cntAll">0</span></button>
+      <button class="nav-tab active" data-tab="all">메인(전체) <span class="tab-cnt" id="cntAll">0</span></button>
       <button class="nav-tab" data-tab="securities">증권·자산운용 <span class="tab-cnt" id="cntSec">0</span></button>
+      <button class="nav-tab" data-tab="exclusive">[단독] <span class="tab-cnt" id="cntExcl">0</span></button>
       <button class="nav-tab" data-tab="bank_finance">은행·금융지주 <span class="tab-cnt" id="cntBank">0</span></button>
-      <button class="nav-tab" data-tab="dart">금감원 DART 공시 <span class="tab-cnt" id="cntDart">0</span></button>
+      <button class="nav-tab" data-tab="dart">금감원 DART·공시 <span class="tab-cnt" id="cntDart">0</span></button>
       <button class="nav-tab" data-tab="finance_reports">금융산업 리포트 <span class="tab-cnt" id="cntFinRep">0</span></button>
       <button class="nav-tab" data-tab="policy_politics">당국·유관기관·정치권 <span class="tab-cnt" id="cntPol">0</span></button>
       <button class="nav-tab" data-tab="market_recap">자본시장·시황 <span class="tab-cnt" id="cntMkt">0</span></button>
+      <button class="nav-tab" data-tab="press_release">보도자료·홍보 <span class="tab-cnt" id="cntPR">0</span></button>
       <button class="nav-tab" data-tab="star">★ 관심 <span class="tab-cnt" id="cntStar">0</span></button>
       <button class="nav-tab" data-tab="wip">✍ 취재중 <span class="tab-cnt" id="cntWip">0</span></button>
     </div>
@@ -958,8 +1279,17 @@
 </main>
 
 <footer class="footer">
-  <strong>체킹 뉴스데스크</strong> · 모든 기사와 공시는 취재 단서로 활용하시고, 보도 전 해당 기업·금융당국 등 취재처를 통해 별도 사실 확인을 진행하세요.
+  <strong>체킹 뉴스데스크 · 장경진 기자</strong> · 모든 기사와 공시는 취재 단서로 활용하시고, 보도 전 해당 기업·금융당국 등 취재처를 통해 별도 사실 확인을 진행하세요.
 </footer>
+
+<!-- Mobile App Bottom Navigation Bar -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="모바일 빠른 메뉴">
+  <button class="mb-btn active" data-mbtab="all"><span class="mb-icon">🏠</span><span>메인</span></button>
+  <button class="mb-btn" data-mbtab="securities"><span class="mb-icon">📈</span><span>증권</span></button>
+  <button class="mb-btn" data-mbtab="exclusive"><span class="mb-icon">🔥</span><span>단독</span></button>
+  <button class="mb-btn" data-mbtab="dart"><span class="mb-icon">📋</span><span>공시</span></button>
+  <button class="mb-btn" data-mbtab="star"><span class="mb-icon">★</span><span>관심</span></button>
+</nav>
 
 <!-- Detail Slide-over Drawer -->
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -990,6 +1320,22 @@
   themeBtn.addEventListener('click', () => {
     const cur = document.documentElement.getAttribute('data-theme');
     applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  // Dedicated Mobile App Mode toggle (auto on narrow screens, toggleable on desktop)
+  const VIEW_KEY = 'checking_newsdesk_view_v1';
+  const viewBtn = document.getElementById('viewModeToggle');
+  function applyViewMode(mode) {
+    document.documentElement.setAttribute('data-view', mode);
+    viewBtn.textContent = mode === 'mobile' ? '🖥 PC 모드' : '📱 모바일 모드';
+    try { localStorage.setItem(VIEW_KEY, mode); } catch {}
+  }
+  const savedView = (() => { try { return localStorage.getItem(VIEW_KEY); } catch { return null; } })();
+  const initialView = savedView || (window.innerWidth <= 768 ? 'mobile' : 'desktop');
+  applyViewMode(initialView);
+  viewBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-view');
+    applyViewMode(cur === 'mobile' ? 'desktop' : 'mobile');
   });
 
   const DATA = window.__DANDOK_DATA__;
@@ -1065,27 +1411,85 @@
 
   function updateTabCounts() {
     const arts = (DATA.articles || []).filter(a => a.category !== 'exclusive_other');
-    document.getElementById('cntAll').textContent = arts.length;
+    const coreArts = arts.filter(a => a.category !== 'press_release');
+    document.getElementById('cntAll').textContent = coreArts.length;
     document.getElementById('cntSec').textContent = arts.filter(a => a.category === 'securities').length;
+    document.getElementById('cntExcl').textContent = coreArts.filter(a => a.isExclusive).length;
     document.getElementById('cntBank').textContent = arts.filter(a => a.category === 'bank_finance').length;
     document.getElementById('cntDart').textContent = arts.filter(a => a.category === 'dart').length;
     document.getElementById('cntFinRep').textContent = arts.filter(a => a.category === 'finance_reports').length;
     document.getElementById('cntPol').textContent = arts.filter(a => a.category === 'policy_politics').length;
     document.getElementById('cntMkt').textContent = arts.filter(a => a.category === 'market_recap').length;
+    document.getElementById('cntPR').textContent = arts.filter(a => a.category === 'press_release').length;
     document.getElementById('cntStar').textContent = arts.filter(a => (notes[a.id] || {}).status === 'star').length;
     document.getElementById('cntWip').textContent = arts.filter(a => (notes[a.id] || {}).status === 'wip').length;
   }
 
+  // Group articles by issueTopic for history timeline
+  const topicIndex = {};
+  (DATA.articles || []).forEach(a => {
+    if (a.issueTopic && a.category !== 'press_release' && a.category !== 'exclusive_other') {
+      if (!topicIndex[a.issueTopic]) topicIndex[a.issueTopic] = [];
+      topicIndex[a.issueTopic].push(a);
+    }
+  });
+  Object.keys(topicIndex).forEach(k => {
+    topicIndex[k].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+  });
+
+  function formatDisplayTitle(a) {
+    const clean = stripExclPrefix(a.title);
+    return a.isExclusive ? `<span class="excl-inline">[단독]</span>${esc(clean)}` : esc(clean);
+  }
+
+  let briefingCollapsed = false;
+  function renderMorningBriefing() {
+    const items = DATA.morningBriefing || [];
+    if (!items.length) return '';
+    return `
+      <section class="briefing-box ${briefingCollapsed ? 'collapsed' : ''}" id="morningBriefingBox">
+        <div class="briefing-head">
+          <div class="briefing-title-wrap">
+            <span class="briefing-pill">🌅 08:30 발제 · 모닝 브리핑</span>
+            <h2 class="briefing-title">오늘 발제 핵심 ${items.length}꼭지 (유사 보도·업계 공통 움직임 묶음)</h2>
+          </div>
+          <button class="briefing-toggle-btn" id="toggleBriefingBtn">${briefingCollapsed ? '펼치기 ▾' : '접기 ▴'}</button>
+        </div>
+        <div class="briefing-grid">
+          ${items.map((b, idx) => `
+            <article class="brief-item" data-open="${esc(b.leadArticleId)}">
+              <div>
+                <div class="brief-meta">
+                  <span class="brief-num">발제 ${idx + 1}</span>
+                  <span class="brief-badge">${esc(b.badge)}</span>
+                </div>
+                <div class="brief-theme">${esc(b.theme)}</div>
+                <div class="brief-headline">${esc(b.headline)}</div>
+              </div>
+              <div class="brief-alt">
+                <strong>💡 다른 야마 · 발제 시각 제안</strong>
+                ${esc(b.altAngle)}
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }
+
   function renderCard(a, isHero, isSide) {
     const rec = notes[a.id] || { status: '', memo: '' };
-    const cleanTitle = stripExclPrefix(a.title);
+    const titleHtml = formatDisplayTitle(a);
     const cat = a.category || 'securities';
     const tpClass = `tp-${cat}`;
     const tpText = a.subBadge || a.categoryLabel || '금융';
     const exclBadge = a.isExclusive ? '<span class="excl-tag">단독</span>' : '';
     const persBadge = a.isPersonnel ? '<span class="pers-tag">인사</span>' : '';
+    const histList = (a.issueTopic && topicIndex[a.issueTopic]) ? topicIndex[a.issueTopic] : [];
+    const histBadge = (histList.length >= 2 && cat !== 'dart') ? `<span class="history-chip">🕒 히스토리 ${histList.length}건</span>` : '';
     const borderClass = (cat === 'securities' || cat === 'dart' || a.isPersonnel || a.isExclusive) ? 'tier-1' : (cat === 'bank_finance' || cat === 'policy_politics' ? 'tier-2' : 'tier-3');
     const primaryAngle = (a.angles && a.angles[0]) ? a.angles[0] : '';
+    const angleLabel = a.isExclusive ? '🔥 추가 취재 요청 (단독 후속)' : '바로 써먹는 후속 취재 조언';
     const leadText = a.leadSummary || a.summary || '';
     const ctxText = a.historyContext || '';
     const tags = (a.tags || []).slice(0, 3).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
@@ -1104,24 +1508,24 @@
             ${heroThumb}
             <div class="card-meta">
               <div class="meta-left">
-                ${exclBadge}${persBadge}
+                ${exclBadge}${persBadge}${histBadge}
                 <span class="tier-pill ${tpClass}">${esc(tpText)}</span>
                 <span class="media-txt">${esc(a.media)}</span>
                 <span class="time-txt">${formatDate(a.pubDate)}</span>
               </div>
               <button class="star-btn ${rec.status === 'star' ? 'starred' : ''}" data-star="${esc(a.id)}" title="관심 표시">${rec.status === 'star' ? '★' : '☆'}</button>
             </div>
-            <h2 class="hero-headline">${esc(cleanTitle)}</h2>
+            <h2 class="hero-headline">${titleHtml}</h2>
             <p class="hero-summary">${leadText ? esc(leadText) : '클릭해 리드 요약·업계 맥락·취재 조언을 확인하세요.'}</p>
             ${ctxText ? `<div class="context-preview"><strong>히스토리 · 업계 맥락</strong><span>${esc(ctxText)}</span></div>` : ''}
             <div class="angle-preview">
-              <strong>바로 써먹는 후속 취재 조언</strong>
+              <strong>${angleLabel}</strong>
               <span>${esc(primaryAngle)}</span>
             </div>
           </div>
           <div class="card-foot">
             <div class="tag-list">${tags}</div>
-            <span class="open-hint">브리핑·메모 보기 →</span>
+            <span class="open-hint">브리핑·타임라인 →</span>
           </div>
         </article>
       `;
@@ -1136,7 +1540,7 @@
           <div>
             <div class="card-meta">
               <div class="meta-left">
-                ${exclBadge}${persBadge}
+                ${exclBadge}${persBadge}${histBadge}
                 <span class="tier-pill ${tpClass}">${esc(tpText)}</span>
                 <span class="media-txt">${esc(a.media)}</span>
                 <span class="time-txt">${formatDate(a.pubDate)}</span>
@@ -1145,13 +1549,13 @@
             </div>
             <div class="side-body-row">
               <div class="side-body-text">
-                <h3 class="card-title">${esc(cleanTitle)}</h3>
+                <h3 class="card-title">${titleHtml}</h3>
                 <p class="card-summary ${leadText ? '' : 'empty'}">${leadText ? esc(leadText) : '클릭해 상세 브리핑 확인'}</p>
               </div>
               ${sideThumb}
             </div>
             <div class="angle-preview">
-              <strong>후속 취재 조언</strong>
+              <strong>${angleLabel}</strong>
               <span>${esc(primaryAngle)}</span>
             </div>
           </div>
@@ -1172,20 +1576,17 @@
           ${cardThumb}
           <div class="card-meta">
             <div class="meta-left">
-              ${exclBadge}${persBadge}
+              ${exclBadge}${persBadge}${histBadge}
               <span class="tier-pill ${tpClass}">${esc(tpText)}</span>
               <span class="media-txt">${esc(a.media)}</span>
               <span class="time-txt">${formatDate(a.pubDate)}</span>
             </div>
             <button class="star-btn ${rec.status === 'star' ? 'starred' : ''}" data-star="${esc(a.id)}" title="관심 표시">${rec.status === 'star' ? '★' : '☆'}</button>
           </div>
-          <h3 class="card-title">${esc(cleanTitle)}</h3>
+          <h3 class="card-title">${titleHtml}</h3>
           <p class="card-summary ${leadText ? '' : 'empty'}">${leadText ? esc(leadText) : '클릭해 리드·업계 맥락·취재 조언 확인'}</p>
           ${ctxText ? `<div class="context-preview"><strong>히스토리 · 업계 맥락</strong><span>${esc(ctxText)}</span></div>` : ''}
-          <div class="angle-preview">
-            <strong>후속 취재 조언</strong>
-            <span>${esc(primaryAngle)}</span>
-          </div>
+          ${cat !== 'press_release' ? `<div class="angle-preview"><strong>${angleLabel}</strong><span>${esc(primaryAngle)}</span></div>` : ''}
         </div>
         <div class="card-foot">
           <div class="tag-list">${tags} ${statusBadge}</div>
@@ -1201,14 +1602,18 @@
     let list = (DATA.articles || []).filter(a => {
       if (a.category === 'exclusive_other') return false;
       const rec = notes[a.id] || {};
-      if (['securities', 'bank_finance', 'dart', 'finance_reports', 'market_recap', 'policy_politics'].includes(state.tab)) {
+      if (state.tab === 'all') {
+        if (a.category === 'press_release') return false;
+      } else if (state.tab === 'exclusive') {
+        if (!a.isExclusive) return false;
+      } else if (['securities', 'bank_finance', 'dart', 'finance_reports', 'market_recap', 'policy_politics', 'press_release'].includes(state.tab)) {
         if (a.category !== state.tab) return false;
       } else if (state.tab === 'star' && rec.status !== 'star') return false;
       else if (state.tab === 'wip' && rec.status !== 'wip') return false;
 
       if (state.media !== 'all' && a.media !== state.media) return false;
       if (q) {
-        const hay = [a.title, a.summary, a.leadSummary, a.historyContext, a.media, a.categoryLabel, a.subBadge, (a.tags || []).join(' '), (a.angles || []).join(' '), rec.memo || ''].join(' ').toLowerCase();
+        const hay = [a.title, a.summary, a.leadSummary, a.historyContext, a.issueTopic, a.media, a.categoryLabel, a.subBadge, (a.tags || []).join(' '), (a.angles || []).join(' '), rec.memo || ''].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1220,6 +1625,11 @@
       list.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
     }
 
+    // Sync mobile bottom nav active state
+    document.querySelectorAll('#mobileBottomNav .mb-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mbtab === state.tab);
+    });
+
     const root = document.getElementById('contentRoot');
     if (!list.length) {
       root.innerHTML = '<div class="empty-state">조건에 맞는 증권·금융 기사 또는 공시가 없습니다.</div>';
@@ -1227,18 +1637,23 @@
     }
 
     if (state.tab === 'all' && !q && state.media === 'all') {
+      // Priority 1: Securities / Asset Mgmt
       const secsAll = list.filter(a => a.category === 'securities');
+      // Priority 2: [단독] exclusives (all finance/capital market exclusives)
+      const exclAll = list.filter(a => a.isExclusive);
+      // Priority 3: Major Issues (Policy/Politics + Bank/Holding high-priority non-exclusives)
+      const majorIssues = list.filter(a => !a.isExclusive && (a.category === 'policy_politics' || a.category === 'bank_finance'))
+        .sort((a, b) => (b.score - a.score) || (new Date(b.pubDate) - new Date(a.pubDate)));
       const dartAll = list.filter(a => a.category === 'dart');
-      const banksAll = list.filter(a => a.category === 'bank_finance');
       const finReps = list.filter(a => a.category === 'finance_reports');
-      const pols = list.filter(a => a.category === 'policy_politics');
       const mkts = list.filter(a => a.category === 'market_recap');
-      let html = '';
+      let html = renderMorningBriefing();
 
+      // 1. 증권사·자산운용사 핵심 이슈
       if (secsAll.length) {
         html += `
           <div class="sec-head t1">
-            <h2 class="sec-title">증권사·자산운용사 핵심 이슈</h2>
+            <h2 class="sec-title">1. 증권사·자산운용사 핵심 이슈</h2>
             <button class="sec-more-btn" data-jump="securities">증권·운용 전체 ${secsAll.length}건 →</button>
           </div>
         `;
@@ -1258,23 +1673,35 @@
         }
       }
 
+      // 2. [단독] 기사 (추가 취재 요청)
+      if (exclAll.length) {
+        html += `
+          <div class="sec-head t1">
+            <h2 class="sec-title">2. [단독] 금융·자본시장 단독 (추가 취재 요청)</h2>
+            <button class="sec-more-btn" data-jump="exclusive">[단독] 전체 ${exclAll.length}건 →</button>
+          </div>
+          <div class="card-grid">${exclAll.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
+        `;
+      }
+
+      // 3. 주요 이슈 (금융당국·정치권 · 은행·금융지주)
+      if (majorIssues.length) {
+        html += `
+          <div class="sec-head">
+            <h2 class="sec-title">3. 주요 이슈 (당국·정치권 · 은행·금융지주)</h2>
+            <button class="sec-more-btn" data-jump="policy_politics">당국·정치권 보기 →</button>
+          </div>
+          <div class="card-grid">${majorIssues.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
+        `;
+      }
+
       if (dartAll.length) {
         html += `
           <div class="sec-head t1">
             <h2 class="sec-title">금감원 DART 증권사 공시</h2>
-            <button class="sec-more-btn" data-jump="dart">DART 공시 전체 ${dartAll.length}건 →</button>
+            <button class="sec-more-btn" data-jump="dart">DART·4대 공시 허브 ${dartAll.length}건 →</button>
           </div>
           <div class="card-grid">${dartAll.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
-        `;
-      }
-
-      if (banksAll.length) {
-        html += `
-          <div class="sec-head">
-            <h2 class="sec-title">은행·금융지주 주요 이슈</h2>
-            <button class="sec-more-btn" data-jump="bank_finance">은행·금융지주 전체 ${banksAll.length}건 →</button>
-          </div>
-          <div class="card-grid">${banksAll.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
         `;
       }
 
@@ -1285,16 +1712,6 @@
             <button class="sec-more-btn" data-jump="finance_reports">금융리포트 전체 ${finReps.length}건 →</button>
           </div>
           <div class="card-grid">${finReps.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
-        `;
-      }
-
-      if (pols.length) {
-        html += `
-          <div class="sec-head">
-            <h2 class="sec-title">금융당국·유관기관·정치권 금융</h2>
-            <button class="sec-more-btn" data-jump="policy_politics">당국·정치권 전체 ${pols.length}건 →</button>
-          </div>
-          <div class="card-grid">${pols.slice(0, 6).map(a => renderCard(a, false, false)).join('')}</div>
         `;
       }
 
@@ -1326,11 +1743,53 @@
         `;
       } else if (state.tab === 'dart') {
         quickBar = `
+          <div class="disclosure-hub">
+            <div class="disc-card">
+              <div>
+                <h4>1. 금융투자협회 전자공시 (DIS)</h4>
+                <p><strong>기자 필수 체크:</strong> 증권사별 순이익·브로커리지 수수료·IB 수익·발행어음 잔액·민원건수 / 운용사별 ETF 순자산(AUM)·보수 비교</p>
+              </div>
+              <div class="disc-links">
+                <a class="report-ext-link" href="https://dis.kofia.or.kr/" target="_blank" rel="noopener noreferrer">금투협 DIS 열기 ↗</a>
+                <a class="report-ext-link" href="https://freesis.kofia.or.kr/" target="_blank" rel="noopener noreferrer">자본시장통계(FreeSIS) ↗</a>
+              </div>
+            </div>
+            <div class="disc-card">
+              <div>
+                <h4>2. 금감원 전자공시 (DART)</h4>
+                <p><strong>기자 필수 체크:</strong> 증권사별 분기·사업보고서, 배당·자사주 결정, 최대주주·임원 지분 변동, PF 충당금·소송·제재 주요사항보고서</p>
+              </div>
+              <div class="disc-links">
+                <a class="report-ext-link" href="https://dart.fss.or.kr/dsac001/mainAll.do" target="_blank" rel="noopener noreferrer">DART 최근공시 ↗</a>
+                <a class="report-ext-link" href="https://dart.fss.or.kr/dsab007/main.do" target="_blank" rel="noopener noreferrer">DART 상세검색 ↗</a>
+              </div>
+            </div>
+            <div class="disc-card">
+              <div>
+                <h4>3. 예탁결제원 세이브로 (SEIBro)</h4>
+                <p><strong>기자 필수 체크:</strong> 서학개미 해외주식 보관·순매수 1위 종목, ELS/DLS 발행·상환 규모, 채권·단기사채 발행, 펀드·ETF 설정액 추이</p>
+              </div>
+              <div class="disc-links">
+                <a class="report-ext-link" href="https://seibro.or.kr/" target="_blank" rel="noopener noreferrer">세이브로(SEIBro) ↗</a>
+              </div>
+            </div>
+            <div class="disc-card">
+              <div>
+                <h4>4. 금감원 공시·제재 & 거래소 KIND</h4>
+                <p><strong>기자 필수 체크:</strong> 금융회사 제재공시(과징금·기관경고), 금감원 보도자료, 거래소(KIND) 불성실공시·조회공시·밸류업 공시</p>
+              </div>
+              <div class="disc-links">
+                <a class="report-ext-link" href="https://www.fss.or.kr/fss/job/openInfo/list.do?menuNo=200476" target="_blank" rel="noopener noreferrer">금감원 제재공시 ↗</a>
+                <a class="report-ext-link" href="https://kind.krx.co.kr/" target="_blank" rel="noopener noreferrer">거래소 KIND ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.tab === 'press_release') {
+        quickBar = `
           <div class="report-links-bar">
-            <strong>금감원 전자공시(DART) 바로가기:</strong>
-            <a class="report-ext-link" href="https://dart.fss.or.kr/dsac001/mainAll.do" target="_blank" rel="noopener noreferrer">DART 최근공시 전체 ↗</a>
-            <a class="report-ext-link" href="https://dart.fss.or.kr/dsab007/main.do" target="_blank" rel="noopener noreferrer">DART 상세검색 ↗</a>
-            <a class="report-ext-link" href="https://kind.krx.co.kr/" target="_blank" rel="noopener noreferrer">한국거래소 KIND 공시 ↗</a>
+            <strong>📢 보도자료·홍보 기사 분리함:</strong>
+            <span style="color:var(--ink-2);">증권사·금융사가 배포한 이벤트·프로모션·MOU·수상·사회공헌·단순 출시 홍보 기사를 메인에서 분리해 모아둡니다.</span>
           </div>
         `;
       }
@@ -1353,6 +1812,20 @@
     const tagsHtml = (a.tags || []).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join('');
     const anglesHtml = (a.angles || []).map(x => `<li>${esc(x)}</li>`).join('');
     const sourcesHtml = (a.sources || []).map(s => `<span class="source-pill">${esc(s)}</span>`).join('');
+    const relatedList = (a.issueTopic && topicIndex[a.issueTopic]) ? topicIndex[a.issueTopic].slice(0, 8) : [];
+    const timelineHtml = (relatedList.length >= 2) ? `
+      <div class="d-timeline">
+        <h4>🕒 이슈 전개 히스토리 타임라인 (${esc(a.issueTopic)} · ${relatedList.length}건)</h4>
+        <ul class="tl-list">
+          ${relatedList.map(r => `
+            <li class="tl-item ${r.id === a.id ? 'current' : ''}" data-open-tl="${esc(r.id)}">
+              <div class="tl-meta">${formatDate(r.pubDate)} · ${esc(r.media)} ${r.id === a.id ? '· (현재 기사)' : ''}</div>
+              <div class="tl-title">${r.isExclusive ? '<span class="excl-inline">[단독]</span>' : ''}${esc(stripExclPrefix(r.title))}</div>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    ` : '';
 
     document.getElementById('drawerBody').innerHTML = `
       <div class="meta-left" style="margin-bottom:6px;">
@@ -1362,7 +1835,7 @@
         <span class="media-txt">${esc(a.media)}</span>
         <span class="time-txt">${formatDate(a.pubDate)}</span>
       </div>
-      <h2 class="d-headline">${esc(stripExclPrefix(a.title))}</h2>
+      <h2 class="d-headline">${formatDisplayTitle(a)}</h2>
       ${a.image ? `<div class="d-thumb-wrap"><img src="${esc(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'"></div>` : ''}
       <div class="d-summary">
         <div style="font-size:11.5px;font-weight:800;color:var(--green-main);margin-bottom:4px;">${a.category === 'dart' ? '공시 핵심 내용 정리' : '기사 리드 · 핵심 요약'}</div>
@@ -1373,9 +1846,10 @@
         <h4>${a.isPersonnel ? '인물·직급 히스토리 & 업계 맥락' : (a.category === 'dart' ? '공시 의미 · 시장 맥락' : '인물·이슈 히스토리 & 업계 맥락 (왜·어떻게 나왔나)')}</h4>
         <p>${esc(a.historyContext)}</p>
       </div>` : ''}
+      ${timelineHtml}
       ${tagsHtml ? `<div class="tag-list" style="margin-bottom:16px;">${tagsHtml}</div>` : ''}
       <div class="d-box">
-        <h4>바로 써먹는 후속 취재 조언</h4>
+        <h4>${a.isExclusive ? '🔥 추가 취재 요청 (단독 후속)' : '바로 써먹는 후속 취재 조언'}</h4>
         <ul>${anglesHtml}</ul>
         <div class="d-sources">
           <span style="font-size:12px;font-weight:700;color:var(--ink-2);align-self:center;">확인할 취재처:</span>
@@ -1409,6 +1883,11 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
   document.getElementById('drawerBody').addEventListener('click', e => {
+    const tlItem = e.target.closest('[data-open-tl]');
+    if (tlItem) {
+      openDrawer(tlItem.dataset.openTl);
+      return;
+    }
     const btn = e.target.closest('[data-dstatus]');
     if (!btn || !state.activeId) return;
     const id = state.activeId;
@@ -1429,6 +1908,11 @@
   });
 
   document.getElementById('contentRoot').addEventListener('click', e => {
+    if (e.target.id === 'toggleBriefingBtn') {
+      briefingCollapsed = !briefingCollapsed;
+      render();
+      return;
+    }
     const jumpBtn = e.target.closest('[data-jump]');
     if (jumpBtn) {
       const targetTab = jumpBtn.dataset.jump;
@@ -1452,6 +1936,18 @@
     }
     const card = e.target.closest('[data-open]');
     if (card) openDrawer(card.dataset.open);
+  });
+
+  document.getElementById('mobileBottomNav').addEventListener('click', e => {
+    const btn = e.target.closest('[data-mbtab]');
+    if (!btn) return;
+    const targetTab = btn.dataset.mbtab;
+    state.tab = targetTab;
+    document.querySelectorAll('.nav-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === targetTab);
+    });
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   document.getElementById('navTabs').addEventListener('click', e => {

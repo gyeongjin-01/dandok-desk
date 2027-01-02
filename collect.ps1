@@ -1,15 +1,24 @@
 ﻿#Requires -Version 5.1
 param(
-    [int]$RetainDaysExclusive = 14,
-    [int]$RetainDaysGeneral = 3,
+    [int]$RetainDaysExclusive = 21,
+    [int]$RetainDaysGeneral = 14,
     [int]$TimeoutSec = 6,
     [int]$MaxOgFetchPerRun = 30,
-    [int]$MaxGeneralPerCat = 50
+    [int]$MaxGeneralPerCat = 120
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+try { [System.Text.Encoding]::RegisterProvider([System.Text.CodePagesEncodingProvider]::Instance) } catch {}
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor 3072 } catch {}
+
+function Get-KstNow {
+    return [DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(9))
+}
+
+function To-KstIso([DateTimeOffset]$dto) {
+    return $dto.ToOffset([TimeSpan]::FromHours(9)).ToString('yyyy-MM-ddTHH:mm:sszzz')
+}
 
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $feedsPath = Join-Path $baseDir 'feeds.json'
@@ -50,17 +59,17 @@ function Normalize-Url([string]$url) {
 }
 
 function Parse-PubDate([string]$raw) {
-    if ([string]::IsNullOrWhiteSpace($raw)) { return (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz') }
+    if ([string]::IsNullOrWhiteSpace($raw)) { return (To-KstIso (Get-KstNow)) }
     $s = ($raw -replace '<!\[CDATA\[|\]\]>', '').Trim()
     $dt = [DateTimeOffset]::MinValue
     if ([DateTimeOffset]::TryParse($s, [ref]$dt)) {
-        return $dt.ToLocalTime().ToString('yyyy-MM-ddTHH:mm:sszzz')
+        return (To-KstIso $dt)
     }
     $s2 = $s -replace '\bKST\b', '+0900' -replace '\bGMT\b', '+0000'
     if ([DateTimeOffset]::TryParse($s2, [ref]$dt)) {
-        return $dt.ToLocalTime().ToString('yyyy-MM-ddTHH:mm:sszzz')
+        return (To-KstIso $dt)
     }
-    return (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
+    return (To-KstIso (Get-KstNow))
 }
 
 function Normalize-ImageUrl([string]$imgUrl, [string]$pageUrl) {
@@ -191,6 +200,35 @@ $kwPersonnel = @(
     '임추위','임원후보추천위','후보 추천','내정','승진','전보','인선'
 )
 
+# 6) 보도자료·홍보성(광고성) 기사 감지 키워드
+$kwPressRelease = @(
+    '이벤트','프로모션','경품','캐시백','할인 행사','사은행사','추첨','선착순','축하금','수수료 무료',
+    '사회공헌','기부','봉사활동','나눔','장학금','성금','헌혈','연탄','플로깅','친환경 캠페인','후원금',
+    '업무협약','MOU 체결','MOU','대상 수상','최우수상','1위 선정','인증 획득','ESG 평가',
+    '신상품 출시','신규 출시','서비스 오픈','리뉴얼 오픈','앱 개편','세미나 개최','설명회 개최','투자설명회 개최',
+    '아카데미 개최','포럼 개최','박람회','고객 감사','가입 이벤트','거래 이벤트','특판','우대금리 이벤트','선물 증정'
+)
+$hardNewsGuardPattern = '(제재|과징금|검사|전수점검|적발|논란|불똥|무산|급락|급등|희망퇴직|성과급|합병|인수|매각|유상증자|상장폐지|소송|해킹|전산장애|해외\s*IP|IP\s*차단|충당금|신용등급|실적|순이익|영업이익|적자|흑자|공매도|중복상장|기업결합|금통위|기준금리)'
+
+function Detect-IssueTopic([string]$title, [string]$summary, [bool]$isPers, [string]$cat) {
+    $t = "$title $summary"
+    if ($t -match '두나무|네이버파이낸셜|업비트.*합병|기업결합') { return '두나무·네이버·미래에셋 딜' }
+    if ($t -match '해킹|해외\s*IP|IP\s*차단|보안\s*전수점검|보안점검|전산장애|MTS.*보안|정보유출') { return '금융권 보안·MTS 해외IP 차단' }
+    if ($t -match '스테이블코인|원화코인|디지털자산|토큰증권|STO|가상자산|가상화폐|빗썸|업비트') { return '디지털자산·스테이블코인·STO' }
+    if ($t -match '성과급|임단협|특별상여') { return '금융권 성과급·임단협' }
+    if ($t -match '희망퇴직|조기퇴직|점포\s*축소') { return '금융권 희망퇴직·인력재편' }
+    if ($t -match 'ETF|TDF|퇴직연금|디폴트옵션|보수\s*인하|순자산|AUM|TIGER|KODEX') { return 'ETF·퇴직연금 점유율 경쟁' }
+    if ($t -match '배당|자사주|밸류업|주주환원|기업가치\s*제고') { return '배당·자사주·밸류업' }
+    if ($t -match '부동산\s*PF|부동산PF|브릿지론|충당금|신용등급|연체율') { return '부동산PF·신용등급·건전성' }
+    if ($t -match '발행어음|IMA|종투사|초대형IB|회사채|영구채') { return '종투사·IMA·회사채 자금조달' }
+    if ($t -match '중복상장|IPO|기업공개|유상증자|상장폐지|행동주의|블록딜') { return 'IPO·중복상장·자본시장 딜' }
+    if ($t -match '한국은행|한은|금통위|기준금리|세종\s*이전') { return '한국은행 금통위·통화정책' }
+    if ($t -match '가계부채|주담대|DSR|대출\s*규제|대출금리') { return '가계부채·대출규제·금리' }
+    if ($isPers) { return '금융권 주요 인사·조직개편' }
+    if ($cat -eq 'dart') { return '증권사 금감원 DART 공시' }
+    return ''
+}
+
 $exclPattern = '(\[단독\]|【단독】|<단독>|\(단독\)|\[특종\]|【특종】)'
 $noisePattern = '(\[부고\]|\[포토\]|\[핫피플\]|\[연예\]|\[스포츠\]|모친상|부친상|별세)'
 $secAcronymRegex = '(?<![A-Za-z0-9])(ETF|ETN|TDF|PEF|REITs|ISA|IMA)(?![A-Za-z0-9])'
@@ -261,6 +299,9 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
     $isFinanceReport = $isAnalystFinance -or (($titleHasCredit -or $titleHasReport -or ($mCredit.Count -gt 0 -and $mFinRep.Count -gt 0)) -and ($titleHasFinRep -or $mFinRep.Count -ge 2))
     $isFinancePersonnel = ($titleHasPers -and ($titleHasSec -or $titleHasBank -or $titleHasReg -or $titleHasFinRep -or $mSec.Count -gt 0 -or $mBank.Count -gt 0))
 
+    $mPRTitle = Match-Keywords $title $kwPressRelease
+    $isPressRelease = (-not $isExcl -and -not $isFinancePersonnel -and -not $isFinanceReport -and ($mPRTitle.Count -gt 0) -and ($title -notmatch $hardNewsGuardPattern))
+
     if (-not $isExcl -and -not ($isFinancePersonnel -or $titleHasSec -or $titleHasCap -or $isFinanceReport -or $titleHasReport -or $titleHasMarket -or $titleHasReg -or $isPoliticsFinance -or $titleHasBank)) {
         return $null
     }
@@ -270,9 +311,19 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
     $subBadge = ''
     $score = 0
 
-    # Priority classification (personnel goes INTO its company's matching category + isPersonnel=$true!)
+    # Priority classification (press release separated; personnel goes INTO its company's matching category + isPersonnel=$true!)
     $isPersFlag = $isFinancePersonnel
-    if ($isFinancePersonnel) {
+    if ($isPressRelease) {
+        $category = 'press_release'
+        $categoryLabel = '보도자료·홍보'
+        $subBadge = if ($title -match '이벤트|프로모션|경품|캐시백|추첨|선착순|할인|축하금|수수료 무료|특판') { '이벤트·프로모션' }
+                    elseif ($title -match '기부|봉사|나눔|사회공헌|장학금|성금|헌혈|연탄|캠페인|후원') { '사회공헌·나눔' }
+                    elseif ($title -match '수상|최우수|1위|인증') { '수상·인증' }
+                    elseif ($title -match '업무협약|MOU') { 'MOU·협약' }
+                    else { '상품·행사 보도자료' }
+        $score = 35
+    }
+    elseif ($isFinancePersonnel) {
         if ($titleHasSec -or $mSec.Count -gt 0) {
             $category = 'securities'
             $categoryLabel = '증권·자산운용'
@@ -519,11 +570,15 @@ function Analyze-Article([string]$title, [string]$summary, [string]$section, [bo
     $uniqueSources = [System.Collections.Generic.List[string]]::new()
     foreach ($s in $sources) { if (-not $uniqueSources.Contains($s)) { $uniqueSources.Add($s) } }
 
+    $issueTopic = Detect-IssueTopic -title $title -summary $summary -isPers $isPersFlag -cat $category
+
     return @{
         category = $category
         categoryLabel = $categoryLabel
         subBadge = $subBadge
         isPersonnel = $isPersFlag
+        isPressRelease = ($category -eq 'press_release')
+        issueTopic = $issueTopic
         score = $score
         tags = @($allTags)
         leadSummary = $leadSummary
@@ -606,11 +661,12 @@ function Extract-Items([string]$xmlText) {
     return $list
 }
 
-# Load existing archive
+# Load existing archive (keep history up to 14~21 days for issue timelines)
 $byKey = @{}
 $byTitle = @{}
-$cutoffExcl = (Get-Date).AddDays(-$RetainDaysExclusive)
-$cutoffGen = (Get-Date).AddDays(-$RetainDaysGeneral)
+$kstNow = Get-KstNow
+$cutoffExcl = $kstNow.AddDays(-$RetainDaysExclusive)
+$cutoffGen = $kstNow.AddDays(-$RetainDaysGeneral)
 
 if (Test-Path $jsonPath) {
     try {
@@ -619,8 +675,23 @@ if (Test-Path $jsonPath) {
             $isExcl = ($art.title -match $exclPattern)
             $dt = [DateTimeOffset]::MinValue
             if ([DateTimeOffset]::TryParse($art.pubDate, [ref]$dt)) {
-                if ($isExcl -and $dt.LocalDateTime -lt $cutoffExcl) { continue }
-                if (-not $isExcl -and $dt.LocalDateTime -lt $cutoffGen) { continue }
+                if ($isExcl -and $dt -lt $cutoffExcl) { continue }
+                if (-not $isExcl -and $dt -lt $cutoffGen) { continue }
+            }
+            if ($art.category -eq 'dart') {
+                $uKey = Normalize-Url $art.link
+                if ($uKey) {
+                    $byKey[$uKey] = [ordered]@{
+                        id = $art.id; title = $art.title; link = $art.link; media = $art.media
+                        section = $art.section; group = $art.group; pubDate = $art.pubDate
+                        collectedAt = $art.collectedAt; summary = $art.summary; leadSummary = $art.leadSummary
+                        historyContext = $art.historyContext; image = ''; isExclusive = $false
+                        isPersonnel = $false; isPressRelease = $false; issueTopic = '증권사 금감원 DART 공시'
+                        category = 'dart'; categoryLabel = '금감원 DART 공시'; subBadge = $art.subBadge
+                        score = $art.score; tags = @($art.tags); angles = @($art.angles); sources = @($art.sources)
+                    }
+                }
+                continue
             }
             $analysis = Analyze-Article $art.title $art.summary $art.section $isExcl
             if ($null -eq $analysis) { continue }
@@ -638,6 +709,8 @@ if (Test-Path $jsonPath) {
                 image = if ($art.PSObject.Properties['image']) { [string]$art.image } else { '' }
                 isExclusive = $isExcl
                 isPersonnel = $analysis.isPersonnel
+                isPressRelease = $analysis.isPressRelease
+                issueTopic = $analysis.issueTopic
                 category = $analysis.category
                 categoryLabel = $analysis.categoryLabel
                 subBadge = $analysis.subBadge
@@ -662,9 +735,9 @@ $totalFetchedItems = 0
 $newCount = 0
 $okFeeds = 0
 $failFeeds = 0
-$nowIso = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
+$nowIso = To-KstIso (Get-KstNow)
 
-Write-Host "[금융 단독·속보 데스크] $($feeds.Count)개 RSS 피드 실시간 수집 시작 ($(Get-Date -Format 'HH:mm:ss'))..." -ForegroundColor Cyan
+Write-Host "[체킹 뉴스데스크] $($feeds.Count)개 RSS 피드 실시간 수집 시작 ($($kstNow.ToString('HH:mm:ss')) KST)..." -ForegroundColor Cyan
 
 foreach ($f in $feeds) {
     $status = 'ok'
@@ -687,8 +760,8 @@ foreach ($f in $feeds) {
             $pubIso = Parse-PubDate $it.pubDate
             $dt = [DateTimeOffset]::MinValue
             if ([DateTimeOffset]::TryParse($pubIso, [ref]$dt)) {
-                if ($isExcl -and $dt.LocalDateTime -lt $cutoffExcl) { continue }
-                if (-not $isExcl -and $dt.LocalDateTime -lt $cutoffGen) { continue }
+                if ($isExcl -and $dt -lt $cutoffExcl) { continue }
+                if (-not $isExcl -and $dt -lt $cutoffGen) { continue }
             }
 
             $summary = Clean-Text $it.description
@@ -742,6 +815,8 @@ foreach ($f in $feeds) {
                 image = $rssImg
                 isExclusive = $isExcl
                 isPersonnel = $analysis.isPersonnel
+                isPressRelease = $analysis.isPressRelease
+                issueTopic = $analysis.issueTopic
                 category = $analysis.category
                 categoryLabel = $analysis.categoryLabel
                 subBadge = $analysis.subBadge
@@ -927,6 +1002,8 @@ foreach ($df in $dartFilings) {
         image = ''
         isExclusive = $false
         isPersonnel = $false
+        isPressRelease = $false
+        issueTopic = '증권사 금감원 DART 공시'
         category = 'dart'
         categoryLabel = '금감원 DART 공시'
         subBadge = $exp.badge
@@ -947,7 +1024,7 @@ foreach ($a in ($allVals | Where-Object { $_.isExclusive } | Sort-Object -Proper
     if ($seenIds.Add($a.id)) { $finalList.Add($a) }
 }
 # 2. Freshest N per category
-foreach ($cat in @('securities', 'bank_finance', 'dart', 'finance_reports', 'policy_politics', 'market_recap')) {
+foreach ($cat in @('securities', 'bank_finance', 'dart', 'finance_reports', 'policy_politics', 'market_recap', 'press_release')) {
     $catItems = $allVals | Where-Object { -not $_.isExclusive -and $_.category -eq $cat } | Sort-Object -Property @{Expression={ $_.pubDate }; Descending=$true} | Select-Object -First $MaxGeneralPerCat
     foreach ($a in $catItems) {
         if ($seenIds.Add($a.id)) { $finalList.Add($a) }
@@ -957,10 +1034,79 @@ foreach ($cat in @('securities', 'bank_finance', 'dart', 'finance_reports', 'pol
 # Sort newest first overall
 $sortedArticles = @($finalList | Sort-Object -Property @{Expression={ $_.pubDate }; Descending=$true})
 
-# Fetch og:image for newest missing-image articles (skip DART)
+# Build 08:30 Morning Briefing (3~5 key clusters/items with alternative reporting angles)
+$topicAltAngles = @{
+    '두나무·네이버·미래에셋 딜' = '단순 합병 무산 보도를 넘어, 지분을 보유한 미래에셋증권 등 기존 투자사의 장부가 평가손실·엑시트 지연 규모와 경쟁 플랫폼(토스·카카오)의 반사이익으로 야마를 틀어보세요.'
+    '금융권 보안·MTS 해외IP 차단' = '개별 보안 공지나 점검 기사에서 한 발 더 나가, 주요 증권사 5~7곳의 MTS 해외 IP 차단·2차인증 도입 현황을 전수 비교해 "어느 증권사가 가장 먼저 막았고, 어디는 아직 뚫려 있는지" 표로 엮어 발제하세요.'
+    '디지털자산·스테이블코인·STO' = '개별 회사의 진출 선언을 묶어, 증권사·은행·빅테크 간 합종연횡 지형도(어느 연합군이 앞서고 어느 대형사가 아직 관망 중인지)와 실제 수익화·인가 일정 비교로 시각화하세요.'
+    '금융권 성과급·임단협' = '이미 타결된 은행(농협·신한 등) 숫자를 기준선 삼아, 아직 협의 중인 KB·하나·우리 및 대형 증권사들의 타결 예상 시기와 전년 대비 인상 폭 비교로 후속 야마를 잡으세요.'
+    '금융권 희망퇴직·인력재편' = '희망퇴직 조건(특별퇴직금 개월 수·연령)과 함께 최근 3년 영업점 축소 추이·비대면 수익 비중을 엮어 "고연차 내보내고 AI·디지털 인력 채우는 구조 재편"으로 풀어보세요.'
+    'ETF·퇴직연금 점유율 경쟁' = '단순 신상품 출시가 아니라, 금투협 전자공시(DIS) 기준 최근 3개월 순자산(AUM) 증감과 총보수 인하 치킨게임에 따른 운용사 수익성 압박으로 각도를 비틀어보세요.'
+    '배당·자사주·밸류업' = '증권사·금융지주별 DART 배당·자사주 공시를 비교해 실제 주주환원율(배당+소각) 순위와 밸류업 공시 이행률을 랭킹화해 발제하세요.'
+    '부동산PF·신용등급·건전성' = '신평사 리포트와 증권사·저축은행 PF 충당금 적립률을 대조해, 연착륙이 끝난 대형사와 아직 브릿지론 뇌관이 남은 중소형사의 양극화로 야마를 잡으세요.'
+    '종투사·IMA·회사채 자금조달' = '발행어음·IMA 인가 경쟁과 회사채 발행 금리 양극화(AAA 쏠림) 속에서 대형 증권사들이 조달 자금을 어디(기업금융 vs 해외대체투자)에 굴리는지 비교 취재하세요.'
+    'IPO·중복상장·자본시장 딜' = '개인주주 반발과 거래소 심사 강화 속에서 상장·유상증자 일정을 미루거나 주주보호책을 내놓은 기업 사례를 묶어 자본시장 관행 변화로 풀어보세요.'
+    '한국은행 금통위·통화정책' = '기준금리 동결·인하 전망 자체보다, 한은 금통위원 인선·고환율 변수가 증권사 채권운용(S&T) 손익과 개인 채권 매수세에 미치는 직접 영향으로 연결하세요.'
+    '가계부채·대출규제·금리' = '은행 대출 문턱 강화에 따른 풍선효과(제2금융권·증권사 신용융자·예탁증권담보대출 이동) 관점으로 시야를 넓혀 발제하세요.'
+    '금융권 주요 인사·조직개편' = '단순 인물 소개를 넘어, 신임 대표·임원의 과거 주력 트랙(IB·WM·운용·내부통제)을 분석해 해당 회사가 올해 어디에 승부수를 띄우는지 조직 전략 기사로 확장하세요.'
+}
+
+$morningBriefing = [System.Collections.Generic.List[object]]::new()
+$briefCandidates = @($sortedArticles | Where-Object { $_.category -notin @('press_release', 'exclusive_other', 'market_recap') -and $_.title -notmatch '\[오늘의\s*증시일정\]|\[증시일정\]|\[주요\s*일정\]' })
+$topicGroups = $briefCandidates | Where-Object { $_.issueTopic -and $_.issueTopic.Trim().Length -gt 0 -and $_.issueTopic -ne '증권사 금감원 DART 공시' } | Group-Object -Property issueTopic | Where-Object { $_.Name -and $_.Name.Trim().Length -gt 0 } | Sort-Object -Property @{Expression={ $_.Count }; Descending=$true}, @{Expression={ ($_.Group | Measure-Object -Property score -Maximum).Maximum }; Descending=$true}
+
+$usedBriefIds = [System.Collections.Generic.HashSet[string]]::new()
+$briefIdx = 1
+foreach ($g in $topicGroups) {
+    if ($morningBriefing.Count -ge 4) { break }
+    if ([string]::IsNullOrWhiteSpace($g.Name) -or $g.Count -lt 2) { continue }
+    $grpSorted = @($g.Group | Sort-Object -Property @{Expression={ if ($_.category -eq 'securities' -or $_.isExclusive) { 0 } else { 1 } }; Ascending=$true}, @{Expression={ $_.pubDate }; Descending=$true})
+    $topArt = $grpSorted[0]
+    $medias = @($grpSorted | ForEach-Object { $_.media } | Select-Object -Unique)
+    $tagsUniq = @($grpSorted | ForEach-Object { $_.tags } | Where-Object { $_ } | Select-Object -Unique | Select-Object -First 4)
+    $alt = if ($topicAltAngles.ContainsKey($g.Name)) { $topicAltAngles[$g.Name] } else { '유사 보도들을 한데 묶어 참여 금융사·증권사별 대응 현황을 비교표로 정리하고, 아직 입장 미정인 경쟁사의 계획을 확인해 차별화 야마로 발제하세요.' }
+    $artIds = @($grpSorted | Select-Object -First 6 | ForEach-Object { $_.id })
+    foreach ($aid in $artIds) { [void]$usedBriefIds.Add($aid) }
+    $morningBriefing.Add([ordered]@{
+        id = "brief-$briefIdx"
+        theme = $g.Name
+        badge = "공동 이슈 · $($g.Count)건 ($($medias.Count)개 매체)"
+        headline = $topArt.title
+        altAngle = $alt
+        keywords = $tagsUniq
+        count = $g.Count
+        articleIds = $artIds
+        leadArticleId = $topArt.id
+        latestPubDate = $topArt.pubDate
+    })
+    $briefIdx++
+}
+
+# Fill up to 5 items with top securities / exclusive standalone leads
+$standaloneLeads = @($briefCandidates | Where-Object { -not $usedBriefIds.Contains($_.id) -and ($_.category -eq 'securities' -or $_.isExclusive) } | Sort-Object -Property @{Expression={ if ($_.category -eq 'securities' -and $_.isExclusive) { 0 } elseif ($_.category -eq 'securities') { 1 } else { 2 } }; Ascending=$true}, @{Expression={ $_.score }; Descending=$true}, @{Expression={ $_.pubDate }; Descending=$true})
+foreach ($sa in $standaloneLeads) {
+    if ($morningBriefing.Count -ge 5) { break }
+    [void]$usedBriefIds.Add($sa.id)
+    $altAngleTxt = if ($sa.angles -and $sa.angles.Count -gt 0) { $sa.angles[0] } else { '경쟁 증권사·금융사의 동일 사안 대응 현황을 추가 확인해 후속 야마로 발제하세요.' }
+    $morningBriefing.Add([ordered]@{
+        id = "brief-$briefIdx"
+        theme = if ($sa.issueTopic) { $sa.issueTopic } else { $sa.subBadge }
+        badge = if ($sa.isExclusive) { '[단독] 후속 발제' } else { '증권·운용 핵심' }
+        headline = $sa.title
+        altAngle = $altAngleTxt
+        keywords = @($sa.tags | Select-Object -First 4)
+        count = 1
+        articleIds = @($sa.id)
+        leadArticleId = $sa.id
+        latestPubDate = $sa.pubDate
+    })
+    $briefIdx++
+}
+
+# Fetch og:image for newest missing-image articles (skip DART & press release)
 $imgFetched = 0
 $imgCandidates = @(
-    $sortedArticles | Where-Object { [string]::IsNullOrWhiteSpace($_.image) -and $_.category -ne 'dart' } | Sort-Object -Property @{Expression={ if ($_.category -eq 'securities' -or $_.isPersonnel) { 0 } elseif ($_.isExclusive) { 1 } elseif ($_.category -eq 'finance_reports') { 2 } elseif ($_.category -eq 'policy_politics') { 3 } else { 4 } }; Ascending=$true}, @{Expression={ $_.pubDate }; Descending=$true}
+    $sortedArticles | Where-Object { [string]::IsNullOrWhiteSpace($_.image) -and $_.category -notin @('dart', 'press_release') } | Sort-Object -Property @{Expression={ if ($_.category -eq 'securities' -or $_.isPersonnel) { 0 } elseif ($_.isExclusive) { 1 } elseif ($_.category -eq 'finance_reports') { 2 } elseif ($_.category -eq 'policy_politics') { 3 } else { 4 } }; Ascending=$true}, @{Expression={ $_.pubDate }; Descending=$true}
 )
 foreach ($art in $imgCandidates) {
     if ($imgFetched -ge $MaxOgFetchPerRun) { break }
@@ -979,6 +1125,7 @@ $cntDart = @($sortedArticles | Where-Object { $_.category -eq 'dart' }).Count
 $cntFinRep = @($sortedArticles | Where-Object { $_.category -eq 'finance_reports' }).Count
 $cntPol = @($sortedArticles | Where-Object { $_.category -eq 'policy_politics' }).Count
 $cntMkt = @($sortedArticles | Where-Object { $_.category -eq 'market_recap' }).Count
+$cntPR = @($sortedArticles | Where-Object { $_.category -eq 'press_release' }).Count
 
 $payload = [ordered]@{
     updatedAt = $nowIso
@@ -998,7 +1145,9 @@ $payload = [ordered]@{
         financeReports = $cntFinRep
         policyPolitics = $cntPol
         marketRecap = $cntMkt
+        pressRelease = $cntPR
     }
+    morningBriefing = @($morningBriefing)
     feeds = @($feedStats)
     articles = $sortedArticles
 }
@@ -1009,4 +1158,4 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($jsPath, "window.__DANDOK_DATA__ = " + $jsonText + ";`n", $utf8NoBom)
 
 Write-Host "[체킹 뉴스데스크] 피드 $okFeeds/$($feeds.Count) | 스캔 ${totalFetchedItems}건 | 총 $($sortedArticles.Count)건 (이미지 +${imgFetched}건)" -ForegroundColor Green
-Write-Host "  증권·운용: ${cntSec} | 은행·금융지주: ${cntBank} | DART공시: ${cntDart} | 금융리포트: ${cntFinRep} | 당국·정치권: ${cntPol} | 시황: ${cntMkt} (인사태그: ${cntPers})" -ForegroundColor Yellow
+Write-Host "  증권·운용: ${cntSec} | 단독: ${cntExcl} | 은행·금융지주: ${cntBank} | DART공시: ${cntDart} | 금융리포트: ${cntFinRep} | 당국·정치권: ${cntPol} | 시황: ${cntMkt} | 보도자료: ${cntPR} | 브리핑: $($morningBriefing.Count)꼭지" -ForegroundColor Yellow
