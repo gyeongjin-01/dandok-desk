@@ -1837,14 +1837,19 @@
 
   let briefingCollapsed = false;
   function renderMorningBriefing() {
-    const items = DATA.morningBriefing || [];
+    const eligibleIds = new Set(DATA.articles.filter(a =>
+      a.category === 'securities' && !a.isPressRelease && /증권사|증권업계|종투사|초대형\s*IB|발행어음|자산운용|운용사|미래에셋|한투운용|NH아문디|한국투자신탁운용|타임폴리오|DB금융투자|(?:키움|삼성|한투|하나|대신|신영|교보|메리츠|토스|유안타|유진투자|NH투자|한국투자|한화투자|신한투자|KB|LS|iM|현대차|BNK투자|IBK투자|카카오페이)\s*증권/i.test(a.title)
+    ).map(a => a.id));
+    const items = (DATA.morningBriefing || []).filter(b =>
+      eligibleIds.has(b.leadArticleId) && (b.articleIds || []).every(id => eligibleIds.has(id))
+    );
     if (!items.length) return '';
     return `
       <section class="briefing-box ${briefingCollapsed ? 'collapsed' : ''}" id="morningBriefingBox">
         <div class="briefing-head">
           <div class="briefing-title-wrap">
             <span class="briefing-pill">🌅 08:30 발제 · 모닝 브리핑</span>
-            <h2 class="briefing-title">오늘 발제 핵심 ${items.length}꼭지 (유사 보도·업계 공통 움직임 묶음)</h2>
+            <h2 class="briefing-title">증권사·자산운용사 발제 ${items.length}꼭지</h2>
           </div>
           <button class="briefing-toggle-btn" id="toggleBriefingBtn">${briefingCollapsed ? '펼치기 ▾' : '접기 ▴'}</button>
         </div>
@@ -2056,7 +2061,7 @@
       const dartAll = list.filter(a => a.category === 'dart');
       const finReps = list.filter(a => a.category === 'finance_reports' && !heroIds.has(a.id));
       const mkts = list.filter(a => a.category === 'market_recap' && !heroIds.has(a.id));
-      let html = renderMorningBriefing();
+      let html = '';
 
       // 1. 메인 톱: 금융·증권 [단독] 우선 + 증권·운용 핵심
       if (heroSet.length) {
@@ -2150,7 +2155,7 @@
         `;
       }
 
-      root.innerHTML = html;
+      root.innerHTML = html + renderMorningBriefing();
     } else {
       let quickBar = '';
       if (state.tab === 'finance_reports') {
