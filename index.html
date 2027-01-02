@@ -435,6 +435,16 @@
     box-shadow: var(--shadow);
     transform: translateY(-2px);
   }
+  .new-badge {
+    display: inline-block;
+    margin-inline-end: 0.45em;
+    padding: 0.2em 0.42em;
+    border-radius: 4px;
+    background: var(--navy-main);
+    color: var(--surface);
+    font: 800 10px/1.2 system-ui, sans-serif;
+    vertical-align: middle;
+  }
   .hero-headline {
     margin: 8px 0 10px;
     font-size: 21px;
@@ -1739,9 +1749,25 @@
     topicIndex[k].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
   });
 
+  const NEW_BADGE_DURATION_MS = 10 * 60 * 1000;
+
+  function formatNewBadge(a, now = Date.now()) {
+    const collectedAt = Date.parse(a.collectedAt);
+    const expiresAt = collectedAt + NEW_BADGE_DURATION_MS;
+    if (!(collectedAt <= now && now < expiresAt)) return '';
+    return `<span class="new-badge" data-new-until="${expiresAt}">NEW</span>`;
+  }
+
+  setInterval(() => {
+    const now = Date.now();
+    document.querySelectorAll('[data-new-until]').forEach(badge => {
+      if (now >= Number(badge.dataset.newUntil)) badge.remove();
+    });
+  }, 1000);
+
   function formatDisplayTitle(a, q) {
     const clean = stripExclPrefix(a.title);
-    const body = q ? highlightHtml(clean, q) : esc(clean);
+    const body = formatNewBadge(a) + (q ? highlightHtml(clean, q) : esc(clean));
     return a.isExclusive ? `<span class="excl-inline">[단독]</span>${body}` : body;
   }
 
@@ -2270,7 +2296,7 @@
           <span class="media-txt">${esc(a.media)} (${esc(gb.region)})</span>
           <span class="time-txt">${formatDate(a.pubDate)}</span>
         </div>
-        <h2 class="d-headline">${esc(gb.origTitle || a.title)}</h2>
+        <h2 class="d-headline">${formatNewBadge(a)}${esc(gb.origTitle || a.title)}</h2>
         <div class="d-summary">
           <div style="font-size:11.5px;font-weight:800;color:var(--navy-main);margin-bottom:4px;">① 대상 회사·계열 관계 & 국내 보도 대조</div>
           <div><strong>국내 대상:</strong> ${esc(gb.korCompany)} (${esc(gb.entityNote)})</div>

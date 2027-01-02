@@ -1070,7 +1070,7 @@ foreach ($df in $dartFilings) {
         section = '금감원 DART'
         group = 'DART 공시'
         pubDate = $df.pubDate
-        collectedAt = $nowIso
+        collectedAt = if ($byKey[$uKey].collectedAt) { $byKey[$uKey].collectedAt } else { $nowIso }
         summary = $exp.lead
         leadSummary = $exp.lead
         historyContext = $exp.context
@@ -1350,7 +1350,10 @@ $domesticOnlyForCheck = @($byKey.Values | Where-Object { $_.category -notin @('d
 $globalItems = Collect-GlobalMonitoring -domesticArticles $domesticOnlyForCheck
 foreach ($gi in $globalItems) {
     $uKey = Normalize-Url $gi.link
-    if ($uKey) { $byKey[$uKey] = $gi }
+    if ($uKey) {
+        if ($byKey[$uKey].collectedAt) { $gi.collectedAt = $byKey[$uKey].collectedAt }
+        $byKey[$uKey] = $gi
+    }
 }
 
 # Keep ALL exclusives + ALL DART filings + ALL Global Watch + top freshest N per non-exclusive category
