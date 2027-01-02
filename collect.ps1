@@ -1394,7 +1394,7 @@ $topicAltAngles = @{
 }
 
 $morningBriefing = [System.Collections.Generic.List[object]]::new()
-$briefCandidates = @($sortedArticles | Where-Object { $_.category -eq 'securities' -and -not $_.isPressRelease -and $_.title -match '증권사|증권업계|종투사|초대형\s*IB|발행어음|자산운용|운용사|미래에셋|한투운용|NH아문디|한국투자신탁운용|타임폴리오|DB금융투자|(?:키움|삼성|한투|하나|대신|신영|교보|메리츠|토스|유안타|유진투자|NH투자|한국투자|한화투자|신한투자|KB|LS|iM|현대차|BNK투자|IBK투자|카카오페이)\s*증권' })
+$briefCandidates = @($sortedArticles | Where-Object { $_.category -eq 'securities' -and -not $_.isPressRelease -and $_.title -match '증권사|증권업계|종투사|초대형\s*IB|발행어음|자산운용|운용사|미래에셋|한투운용|NH아문디|한국투자신탁운용|타임폴리오|DB금융투자|(?:키움|삼성|한투|하나|대신|신영|교보|메리츠|토스|유안타|유진투자|NH투자|한국투자|한화투자|신한투자|KB|LS|iM|현대차|BNK투자|IBK투자|카카오페이)\s*증권' -and $_.title -notmatch '증시\s*일정|\[주요\s*일정\]|관련주|테마주|에 시선' })
 $topicGroups = $briefCandidates | Where-Object { $_.issueTopic -and $_.issueTopic.Trim().Length -gt 0 -and $_.issueTopic -ne '증권사 금감원 DART 공시' } | Group-Object -Property issueTopic | Where-Object { $_.Name -and $_.Name.Trim().Length -gt 0 } | Sort-Object -Property @{Expression={ $_.Count }; Descending=$true}, @{Expression={ ($_.Group | Measure-Object -Property score -Maximum).Maximum }; Descending=$true}
 
 $usedBriefIds = [System.Collections.Generic.HashSet[string]]::new()
